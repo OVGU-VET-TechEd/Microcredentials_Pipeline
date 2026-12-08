@@ -80,4 +80,8 @@ node tools/render_check.mjs --shots /tmp/shots courses/how-ai-works/build/self-l
 
 ## Licence
 
-Suggested: content CC BY 4.0, code MIT (as in the slide-template repository) – ⟨to be confirmed⟩.
+As in the slide-template repository:
+
+- **Content** (course content, templates, slots, documentation, standards): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [`LICENSE-CONTENT`](LICENSE-CONTENT).
+- **Code** (scripts and tools, `*.py`, `*.mjs`, `*.js`): MIT, see [`LICENSE`](LICENSE).
+- **Third-party material** keeps its own licence, e.g. `micro-credentials brochure updated.pdf` (European Commission).
