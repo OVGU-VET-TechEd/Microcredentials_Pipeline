@@ -1,0 +1,124 @@
+# Source register of MC-AIW-01. Cite in core/*.md as [@id] or [@id, p. 12].
+# status: peer-reviewed | official | textbook | grey (preprint, report) | tool (interactive website)
+sources:
+  - id: mitchell1997
+    short: Mitchell, 1997
+    citation: "Mitchell, T. M. (1997). *Machine learning*. McGraw-Hill."
+    status: textbook
+  - id: hastie2009
+    short: Hastie et al., 2009
+    citation: "Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The elements of statistical learning: Data mining, inference, and prediction* (2nd ed.). Springer."
+    url: https://doi.org/10.1007/978-0-387-84858-7
+    status: textbook
+  - id: goodfellow2016
+    short: Goodfellow et al., 2016
+    citation: "Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep learning*. MIT Press."
+    url: https://www.deeplearningbook.org
+    status: textbook
+  - id: russell2021
+    short: Russell & Norvig, 2021
+    citation: "Russell, S., & Norvig, P. (2021). *Artificial intelligence: A modern approach* (4th ed.). Pearson."
+    status: textbook
+  - id: rosenblatt1958
+    short: Rosenblatt, 1958
+    citation: "Rosenblatt, F. (1958). The perceptron: A probabilistic model for information storage and organization in the brain. *Psychological Review, 65*(6), 386–408."
+    url: https://doi.org/10.1037/h0042519
+    status: peer-reviewed
+  - id: minsky1969
+    short: Minsky & Papert, 1969
+    citation: "Minsky, M., & Papert, S. (1969). *Perceptrons: An introduction to computational geometry*. MIT Press."
+    status: textbook
+  - id: rumelhart1986
+    short: Rumelhart et al., 1986
+    citation: "Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature, 323*, 533–536."
+    url: https://doi.org/10.1038/323533a0
+    status: peer-reviewed
+  - id: jurafsky2025
+    short: Jurafsky & Martin, 2025
+    citation: "Jurafsky, D., & Martin, J. H. (2025). *Speech and language processing* (3rd ed., online draft)."
+    url: https://web.stanford.edu/~jurafsky/slp3/
+    status: textbook
+  - id: vaswani2017
+    short: Vaswani et al., 2017
+    citation: "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. *Advances in Neural Information Processing Systems, 30*."
+    url: https://arxiv.org/abs/1706.03762
+    status: peer-reviewed
+  - id: holtzman2020
+    short: Holtzman et al., 2020
+    citation: "Holtzman, A., Buys, J., Du, L., Forbes, M., & Choi, Y. (2020). The curious case of neural text degeneration. *International Conference on Learning Representations (ICLR)*."
+    url: https://arxiv.org/abs/1904.09751
+    status: peer-reviewed
+  - id: bender2021
+    short: Bender et al., 2021
+    citation: "Bender, E. M., Gebru, T., McMillan-Major, A., & Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? *Proceedings of FAccT '21*, 610–623."
+    url: https://doi.org/10.1145/3442188.3445922
+    status: peer-reviewed
+  - id: ji2023
+    short: Ji et al., 2023
+    citation: "Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., & Fung, P. (2023). Survey of hallucination in natural language generation. *ACM Computing Surveys, 55*(12), Article 248."
+    url: https://doi.org/10.1145/3571730
+    status: peer-reviewed
+  - id: kalai2025
+    short: Kalai et al., 2025
+    citation: "Kalai, A. T., Nachum, O., Vempala, S. S., & Zhang, E. (2025). *Why language models hallucinate* (arXiv:2509.04664). arXiv."
+    url: https://arxiv.org/abs/2509.04664
+    status: grey
+  - id: buolamwini2018
+    short: Buolamwini & Gebru, 2018
+    citation: "Buolamwini, J., & Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. *Proceedings of Machine Learning Research, 81*, 77–91."
+    url: https://proceedings.mlr.press/v81/buolamwini18a.html
+    status: peer-reviewed
+  - id: barocas2023
+    short: Barocas et al., 2023
+    citation: "Barocas, S., Hardt, M., & Narayanan, A. (2023). *Fairness and machine learning: Limitations and opportunities*. MIT Press."
+    url: https://fairmlbook.org
+    status: textbook
+  - id: euaiact2024
+    short: EU AI Act, 2024
+    citation: "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L, 12.7.2024."
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+    status: official
+  - id: gdpr2016
+    short: GDPR, 2016
+    citation: "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation). *Official Journal of the European Union*, L 119, 1–88."
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+    status: official
+  - id: unesco2023
+    short: Miao & Holmes, 2023
+    citation: "Miao, F., & Holmes, W. (2023). *Guidance for generative AI in education and research*. UNESCO."
+    url: https://doi.org/10.54675/EWZM9535
+    status: official
+  - id: long2020
+    short: Long & Magerko, 2020
+    citation: "Long, D., & Magerko, B. (2020). What is AI literacy? Competencies and design considerations. *Proceedings of CHI '20*, 1–16."
+    url: https://doi.org/10.1145/3313831.3376727
+    status: peer-reviewed
+  - id: posner1982
+    short: Posner et al., 1982
+    citation: "Posner, G. J., Strike, K. A., Hewson, P. W., & Gertzog, W. A. (1982). Accommodation of a scientific conception: Toward a theory of conceptual change. *Science Education, 66*(2), 211–227."
+    url: https://doi.org/10.1002/sce.3730660207
+    status: peer-reviewed
+  - id: white1992
+    short: White & Gunstone, 1992
+    citation: "White, R., & Gunstone, R. (1992). *Probing understanding*. Falmer Press."
+    status: textbook
+  - id: carney2020
+    short: Carney et al., 2020
+    citation: "Carney, M., Webster, B., Alvarado, I., Phillips, K., Howell, N., Griffith, J., Jongejan, J., Pitaru, A., & Chen, A. (2020). Teachable Machine: Approachable web-based tool for exploring machine learning classification. *CHI EA '20*, 1–8."
+    url: https://doi.org/10.1145/3334480.3382839
+    status: peer-reviewed
+  - id: smilkov2017
+    short: Smilkov et al., 2017
+    citation: "Smilkov, D., Carter, S., Sculley, D., Viégas, F. B., & Wattenberg, M. (2017). *Direct-manipulation visualization of deep networks* (arXiv:1708.03788). arXiv."
+    url: https://arxiv.org/abs/1708.03788
+    status: grey
+  - id: cho2024
+    short: Cho et al., 2024
+    citation: "Cho, A., Kim, G. C., Karpekov, A., Helbling, A., Wang, Z. J., Lee, S., Hoover, B., & Chau, D. H. (2024). *Transformer Explainer: Interactive learning of text-generative models* (arXiv:2408.04619). arXiv."
+    url: https://arxiv.org/abs/2408.04619
+    status: grey
+  - id: goh2017
+    short: Goh, 2017
+    citation: "Goh, G. (2017). Why momentum really works. *Distill*."
+    url: https://doi.org/10.23915/distill.00006
+    status: peer-reviewed

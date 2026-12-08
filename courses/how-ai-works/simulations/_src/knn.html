@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning from examples: k nearest neighbours</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "knn",
+  "title": "Learning from examples: k nearest neighbours",
+  "concepts": ["labelled examples", "decision boundary", "training vs. test accuracy", "overfitting", "label noise"],
+  "height": 600,
+  "variables": [
+    {"name": "k", "type": "range", "min": 1, "max": 25, "step": 2, "default": 5, "meaning": "number of neighbours that vote"},
+    {"name": "noise", "type": "range", "min": 0, "max": 0.4, "step": 0.05, "default": 0.1, "meaning": "share of examples with a wrong label"},
+    {"name": "n", "type": "range", "min": 20, "max": 300, "step": 10, "default": 120, "meaning": "number of examples"},
+    {"name": "data", "type": "select", "options": ["clusters", "moons", "circle"], "default": "moons", "meaning": "shape of the data"},
+    {"name": "test", "type": "checkbox", "default": 1, "meaning": "show held-out test examples"},
+    {"name": "seed", "type": "range", "min": 1, "max": 99, "step": 1, "default": 7, "meaning": "random sample"}
+  ],
+  "fallback": "Draw two groups of dots on paper. For a new point, find its k closest dots and let them vote. Repeat with k = 1 and k = 9 and compare the borders you get."
+}
+</script>
+<style>/*KIT-CSS*/</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>k nearest neighbours</h1>
+    <p class="hint">Every coloured region is the model's answer for a new point there. Click into the plot to add a training example.</p>
+    <label>Neighbours that vote (k) <output></output><input type="range" data-var="k" min="1" max="25" step="2" value="5"></label>
+    <label>Label noise (wrong labels) <output></output><input type="range" data-var="noise" min="0" max="0.4" step="0.05" value="0.1" data-digits="2"></label>
+    <label>Number of examples <output></output><input type="range" data-var="n" min="20" max="300" step="10" value="120"></label>
+    <label>Data <select data-var="data"><option value="clusters">two clusters</option><option value="moons" selected>two moons</option><option value="circle">circle in a ring</option></select></label>
+    <label class="check"><input type="checkbox" data-var="test" checked> show test examples (hollow)</label>
+    <label>Sample <output></output><input type="range" data-var="seed" min="1" max="99" step="1" value="7"></label>
+    <div class="row">
+      <span class="hint">Clicks add class:</span>
+      <button id="clsA" aria-pressed="true">● A</button><button id="clsB" aria-pressed="false">● B</button>
+      <button id="clear">remove clicks</button>
+    </div>
+    <div class="readout" id="out"></div>
+  </div>
+  <div class="stage">
+    <canvas id="c" aria-label="Scatter plot with decision regions"></canvas>
+    <div class="legend"><span><i class="dot A"></i>class A</span><span><i class="dot B"></i>class B</span><span><i class="dot hollow"></i>test example (not used for learning)</span><span>✕ = model is wrong here</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+var added = [], addCls = 0, data = [];
+function make() {
+  var r = rng(val('seed') * 101 + 3), n = val('n'), kind = val('data'), noise = val('noise'), pts = [];
+  for (var i = 0; i < n; i++) {
+    var c = i % 2, x, y;
+    if (kind === 'clusters') {
+      x = (c ? 0.64 : 0.36) + gauss(r) * 0.12; y = (c ? 0.62 : 0.38) + gauss(r) * 0.12;
+    } else if (kind === 'moons') {
+      var t = Math.PI * r();
+      x = c ? 0.5 + 0.28 * Math.cos(t) : 0.5 - 0.28 * Math.cos(t) + 0.14;
+      y = c ? 0.42 + 0.22 * Math.sin(t) : 0.58 - 0.22 * Math.sin(t);
+      x = 0.06 + x * 0.85; y = 0.5 + (y - 0.5) * 1.6;
+      x += gauss(r) * 0.045; y += gauss(r) * 0.045;
+    } else {
+      var a = 2 * Math.PI * r(), rad = c ? 0.3 + r() * 0.12 : r() * 0.2;
+      x = 0.5 + rad * Math.cos(a); y = 0.5 + rad * Math.sin(a);
+    }
+    var label = r() < noise ? 1 - c : c;
+    pts.push({ x: x, y: y, c: label, test: r() < 0.3 });
+  }
+  data = pts;
+}
+function train() { return data.filter(function (p) { return !p.test; }).concat(added); }
+function predict(tr, x, y, k) {
+  var best = [];                                   // k nearest as [d, c]
+  for (var i = 0; i < tr.length; i++) {
+    var dx = tr[i].x - x, dy = tr[i].y - y, d = dx * dx + dy * dy;
+    if (best.length < k || d < best[best.length - 1][0]) {
+      var j = best.length < k ? best.length : k - 1;
+      best[j] = [d, tr[i].c];
+      while (j > 0 && best[j][0] < best[j - 1][0]) { var t = best[j]; best[j] = best[j - 1]; best[j - 1] = t; j--; }
+    }
+  }
+  var votes = 0;
+  for (i = 0; i < best.length; i++) votes += best[i][1];
+  if (votes * 2 === best.length) return best[0][1];
+  return votes * 2 > best.length ? 1 : 0;
+}
+function draw() {
+  var cv = $('#c'), f = fit(cv), g = f.ctx, W = f.w, H = f.h, k = val('k'), tr = train();
+  var S = Math.min(W, H), ox = (W - S) / 2, oy = (H - S) / 2, cell = 6;
+  var A = css('--A'), B = css('--B');
+  g.clearRect(0, 0, W, H);
+  if (tr.length) {
+    for (var py = 0; py < S; py += cell) for (var px = 0; px < S; px += cell) {
+      var c = predict(tr, (px + cell / 2) / S, 1 - (py + cell / 2) / S, Math.min(k, tr.length));
+      g.fillStyle = c ? 'rgba(200,100,30,.17)' : 'rgba(11,110,117,.15)';
+      g.fillRect(ox + px, oy + py, cell, cell);
+    }
+  }
+  g.strokeStyle = '#dcdcd4'; g.strokeRect(ox + .5, oy + .5, S - 1, S - 1);
+  var trainOk = 0, trainN = 0, testOk = 0, testN = 0, showTest = val('test');
+  function pt(p, hollow) {
+    var X = ox + p.x * S, Y = oy + (1 - p.y) * S, wrong = predict(tr, p.x, p.y, Math.min(k, tr.length)) !== p.c;
+    g.beginPath(); g.arc(X, Y, hollow ? 4.5 : 4, 0, 7);
+    if (hollow) { g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = p.c ? B : A; g.stroke(); }
+    else { g.fillStyle = p.c ? B : A; g.fill(); }
+    if (wrong && (!hollow || showTest)) {
+      g.strokeStyle = '#1d2326'; g.lineWidth = 1.4; g.beginPath();
+      g.moveTo(X - 6, Y - 6); g.lineTo(X + 6, Y + 6); g.moveTo(X + 6, Y - 6); g.lineTo(X - 6, Y + 6); g.stroke();
+    }
+    return !wrong;
+  }
+  data.forEach(function (p) {
+    if (p.test) { testN++; var ok = predict(tr, p.x, p.y, Math.min(k, tr.length)) === p.c; testOk += ok; if (showTest) pt(p, true); }
+    else { trainN++; trainOk += pt(p, false); }
+  });
+  added.forEach(function (p) { trainN++; trainOk += pt(p, false); g.beginPath(); g.arc(ox + p.x * S, oy + (1 - p.y) * S, 7, 0, 7); g.strokeStyle = '#1d2326'; g.lineWidth = 1; g.stroke(); });
+  var tA = trainN ? trainOk / trainN : 0, sA = testN ? testOk / testN : 0;
+  $('#out').innerHTML = 'Accuracy on <b>training</b> examples: <b>' + Math.round(tA * 100) + ' %</b><br>' +
+    'Accuracy on <b>new test</b> examples: <b>' + Math.round(sA * 100) + ' %</b>' +
+    (tA - sA > 0.12 ? '<br><span class="warn">Big gap: the model fits its training examples much better than new ones.</span>' : '');
+  draw.geom = { ox: ox, oy: oy, S: S };
+}
+$('#c').addEventListener('click', function (e) {
+  var r = e.target.getBoundingClientRect(), G = draw.geom;
+  var x = (e.clientX - r.left - G.ox) / G.S, y = 1 - (e.clientY - r.top - G.oy) / G.S;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;
+  added.push({ x: x, y: y, c: addCls }); draw();
+});
+$('#clsA').onclick = function () { addCls = 0; this.setAttribute('aria-pressed', 'true'); $('#clsB').setAttribute('aria-pressed', 'false'); };
+$('#clsB').onclick = function () { addCls = 1; this.setAttribute('aria-pressed', 'true'); $('#clsA').setAttribute('aria-pressed', 'false'); };
+$('#clear').onclick = function () { added = []; draw(); };
+bind(function (name) { if (name !== 'k' && name !== 'test') make(); draw(); });
+make(); draw(); onResize(draw);
+</script>
+</body>
+</html>

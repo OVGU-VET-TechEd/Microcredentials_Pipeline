@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny neural network learns</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "tiny-network",
+  "title": "A tiny neural network learns",
+  "concepts": ["hidden layer", "combining simple boundaries", "training by gradient descent", "loss curve", "random initialisation", "capacity"],
+  "height": 640,
+  "variables": [
+    {"name": "hidden", "type": "range", "min": 1, "max": 8, "step": 1, "default": 3, "meaning": "number of hidden neurons"},
+    {"name": "lr", "type": "range", "min": 0.05, "max": 3, "step": 0.05, "default": 0.8, "meaning": "learning rate"},
+    {"name": "data", "type": "select", "options": ["xor", "circle", "moons"], "default": "xor", "meaning": "data set"},
+    {"name": "noise", "type": "range", "min": 0, "max": 0.5, "step": 0.05, "default": 0.15, "meaning": "spread of the examples"},
+    {"name": "lines", "type": "checkbox", "default": 1, "meaning": "show the line of every hidden neuron"},
+    {"name": "seed", "type": "range", "min": 1, "max": 99, "step": 1, "default": 5, "meaning": "random start weights and sample"}
+  ],
+  "fallback": "Use the neuron sketch from before: draw two or three straight lines on the XOR square and combine them with a rule (e.g. 'between the two lines = 1'). That combination is what the hidden layer does."
+}
+</script>
+<style>:root{--ink:#1d2326;--muted:#5d676c;--line:#dcdcd4;--soft:#f6f5f1;--accent:#0b6e75;--A:#0b6e75;--B:#c8641e;--A-soft:rgba(11,110,117,.16);--B-soft:rgba(200,100,30,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:#fff}
+.sim{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:14px;padding:12px;height:100%;min-height:420px}
+.controls{display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding-right:4px}
+.controls h1{font-size:15px;margin:0 0 2px}
+.controls .hint{font-size:12px;color:var(--muted);margin:0}
+.controls label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px;align-items:center}
+.controls label.check{display:flex;gap:8px}
+.controls input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:2px 0}
+.controls select{grid-column:1/-1;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+output{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 13px Inter,system-ui,sans-serif;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:hover{filter:brightness(.97)}
+button[aria-pressed=true]{outline:2px solid var(--accent)}
+.readout{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.readout b{color:var(--accent)}
+.readout .warn{color:var(--B);font-weight:600}
+.stage{position:relative;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.stage canvas{flex:1;width:100%;min-height:0;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.dot.A{background:var(--A)}.dot.B{background:var(--B)}.dot.hollow{background:#fff;border:2px solid var(--muted)}
+@media (max-width:680px){.sim{grid-template-columns:1fr;height:auto}.stage{min-height:340px}.stage canvas{height:340px;flex:none}}
+
+.charts{flex:1;display:grid;grid-template-rows:1fr 90px;gap:8px;min-height:0}
+.charts canvas{height:100%}
+</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>A network with one hidden layer</h1>
+    <p class="hint">2 inputs → hidden neurons (each draws one line) → 1 output neuron that combines them. Training adjusts all weights to lower the loss.</p>
+    <label>Data <select data-var="data"><option value="xor" selected>XOR (four groups)</option><option value="circle">circle in a ring</option><option value="moons">two moons</option></select></label>
+    <label>Hidden neurons <output></output><input type="range" data-var="hidden" min="1" max="8" step="1" value="3"></label>
+    <label>Learning rate <output></output><input type="range" data-var="lr" min="0.05" max="3" step="0.05" value="0.8" data-digits="2"></label>
+    <label>Noise <output></output><input type="range" data-var="noise" min="0" max="0.5" step="0.05" value="0.15" data-digits="2"></label>
+    <label class="check"><input type="checkbox" data-var="lines" checked> show each hidden neuron's line</label>
+    <label>Start weights / sample <output></output><input type="range" data-var="seed" min="1" max="99" step="1" value="5"></label>
+    <div class="row"><button class="primary" id="train">train</button><button id="step">10 steps</button><button id="reset">new start</button></div>
+    <div class="readout" id="out"></div>
+  </div>
+  <div class="stage">
+    <div class="charts"><canvas id="c" aria-label="Decision regions of the network"></canvas><canvas id="h" aria-label="Loss over training"></canvas></div>
+    <div class="legend"><span><i class="dot A"></i>class 0</span><span><i class="dot B"></i>class 1</span><span>dashed lines = boundaries of the hidden neurons</span></div>
+  </div>
+</div>
+<script>/* sim kit: URL presets (?name=value), bound controls, seeded random numbers, HiDPI canvas */
+var Q = new URLSearchParams(location.search);
+function $(s) { return document.querySelector(s); }
+function ctl(n) { return document.querySelector('[data-var="' + n + '"]'); }
+function val(n) {
+  var el = ctl(n);
+  if (el.type === 'checkbox') return el.checked ? 1 : 0;
+  if (el.tagName === 'SELECT') return el.value;
+  return parseFloat(el.value);
+}
+function setVal(n, v) { var el = ctl(n); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; show(el); }
+function show(el) {
+  var out = el.parentNode.querySelector('output');
+  if (!out) return;
+  var d = el.getAttribute('data-digits');
+  out.textContent = d === null ? el.value : parseFloat(el.value).toFixed(+d);
+}
+function bind(onChange) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-var]'), function (el) {
+    var n = el.getAttribute('data-var');
+    if (Q.has(n)) { if (el.type === 'checkbox') el.checked = Q.get(n) === '1' || Q.get(n) === 'true'; else el.value = Q.get(n); }
+    show(el);
+    el.addEventListener('input', function () { show(el); onChange(n); });
+    el.addEventListener('change', function () { show(el); onChange(n); });
+  });
+}
+function rng(seed) {
+  var s = (seed | 0) || 1;
+  return function () {
+    s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gauss(r) { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function fit(c) {
+  var r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
+  var x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+  return { ctx: x, w: r.width, h: r.height };
+}
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function onResize(fn) { var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fn, 80); }); }
+</script>
+<script>
+var X = [], Y = [], net, hist = [], epoch = 0, timer = null;
+function make() {
+  var r = rng(val('seed') * 13 + 7), s = val('noise'), kind = val('data'); X = []; Y = [];
+  for (var i = 0; i < 200; i++) {
+    var x, y, c;
+    if (kind === 'xor') { var qx = r() < .5 ? -1 : 1, qy = r() < .5 ? -1 : 1; x = qx * 0.5 + gauss(r) * s; y = qy * 0.5 + gauss(r) * s; c = qx * qy < 0 ? 1 : 0; }
+    else if (kind === 'circle') { c = i % 2; var a = r() * 6.283, rad = c ? 0.65 + r() * 0.25 : r() * 0.35; x = rad * Math.cos(a) + gauss(r) * s * .3; y = rad * Math.sin(a) + gauss(r) * s * .3; }
+    else { c = i % 2; var t = Math.PI * r(); x = c ? Math.cos(t) * .7 - .3 : .3 - Math.cos(t) * .7; y = c ? Math.sin(t) * .7 - .2 : .2 - Math.sin(t) * .7; x += gauss(r) * s * .4; y += gauss(r) * s * .4; }
+    X.push([x, y]); Y.push(c);
+  }
+}
+function init() {
+  var r = rng(val('seed') * 7 + 1), H = val('hidden');
+  net = { H: H, W1: [], b1: [], W2: [], b2: 0 };
+  for (var j = 0; j < H; j++) { net.W1.push([r() * 4 - 2, r() * 4 - 2]); net.b1.push(r() * 2 - 1); net.W2.push(r() * 2 - 1); }
+  hist = []; epoch = 0;
+}
+function sig(z) { return 1 / (1 + Math.exp(-z)); }
+function forward(p) {
+  var h = [], z = net.b2;
+  for (var j = 0; j < net.H; j++) { var a = Math.tanh(net.W1[j][0] * p[0] + net.W1[j][1] * p[1] + net.b1[j]); h.push(a); z += net.W2[j] * a; }
+  return { h: h, o: sig(z) };
+}
+function trainEpoch() {                       // full-batch gradient descent on cross-entropy loss
+  var H = net.H, gW1 = [], gb1 = [], gW2 = [], gb2 = 0, loss = 0, n = X.length, lr = val('lr');
+  for (var j = 0; j < H; j++) { gW1.push([0, 0]); gb1.push(0); gW2.push(0); }
+  for (var i = 0; i < n; i++) {
+    var f = forward(X[i]), d = f.o - Y[i];
+    loss -= Y[i] ? Math.log(f.o + 1e-9) : Math.log(1 - f.o + 1e-9);
+    gb2 += d;
+    for (j = 0; j < H; j++) {
+      gW2[j] += d * f.h[j];
+      var dh = d * net.W2[j] * (1 - f.h[j] * f.h[j]);
+      gW1[j][0] += dh * X[i][0]; gW1[j][1] += dh * X[i][1]; gb1[j] += dh;
+    }
+  }
+  for (j = 0; j < H; j++) {
+    net.W2[j] -= lr * gW2[j] / n; net.b1[j] -= lr * gb1[j] / n;
+    net.W1[j][0] -= lr * gW1[j][0] / n; net.W1[j][1] -= lr * gW1[j][1] / n;
+  }
+  net.b2 -= lr * gb2 / n; epoch++; hist.push(loss / n);
+}
+function accuracy() { var ok = 0; for (var i = 0; i < X.length; i++) ok += (forward(X[i]).o >= .5 ? 1 : 0) === Y[i]; return ok / X.length; }
+function draw() {
+  var f = fit($('#c')), g = f.ctx, W = f.w, Hh = f.h, S = Math.min(W, Hh), ox = (W - S) / 2, oy = (Hh - S) / 2, cell = 6, R = 1.5;
+  function PX(x) { return ox + (x + R) / (2 * R) * S; }
+  function PY(y) { return oy + (R - y) / (2 * R) * S; }
+  g.clearRect(0, 0, W, Hh);
+  for (var py = 0; py < S; py += cell) for (var px = 0; px < S; px += cell) {
+    var o = forward([-R + (px + cell / 2) / S * 2 * R, R - (py + cell / 2) / S * 2 * R]).o;
+    g.fillStyle = 'rgba(' + Math.round(11 + o * 189) + ',' + Math.round(110 - o * 10) + ',' + Math.round(117 - o * 87) + ',' + (0.1 + 0.3 * Math.abs(o - .5) * 2) + ')';
+    g.fillRect(ox + px, oy + py, cell, cell);
+  }
+  if (val('lines')) {
+    g.save(); g.beginPath(); g.rect(ox, oy, S, S); g.clip(); g.setLineDash([5, 4]); g.strokeStyle = 'rgba(29,35,38,.55)'; g.lineWidth = 1.2;
+    for (var j = 0; j < net.H; j++) {
+      var a = net.W1[j][0], b = net.W1[j][1], c = net.b1[j]; g.beginPath();
+      if (Math.abs(b) > 1e-6) { g.moveTo(PX(-R), PY((-c - a * -R) / b)); g.lineTo(PX(R), PY((-c - a * R) / b)); }
+      else if (Math.abs(a) > 1e-6) { g.moveTo(PX(-c / a), PY(-R)); g.lineTo(PX(-c / a), PY(R)); }
+      g.stroke();
+    }
+    g.restore(); g.setLineDash([]);
+  }
+  var A = css('--A'), B = css('--B');
+  X.forEach(function (p, i) { g.beginPath(); g.arc(PX(p[0]), PY(p[1]), 3.4, 0, 7); g.fillStyle = Y[i] ? B : A; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); });
+  var q = fit($('#h')), h = q.ctx, HW = q.w, HH = q.h, top = Math.max(0.75, hist[0] || 0);
+  h.clearRect(0, 0, HW, HH); h.fillStyle = '#5d676c'; h.font = '11px system-ui'; h.fillText('loss during training', 6, 13);
+  h.strokeStyle = A; h.lineWidth = 2; h.beginPath();
+  var step = Math.max(1, Math.ceil(hist.length / 400));
+  for (var i = 0; i < hist.length; i += step) { var x = 6 + i / Math.max(1, hist.length - 1) * (HW - 12), y = HH - 6 - Math.min(hist[i], top) / top * (HH - 24); i ? h.lineTo(x, y) : h.moveTo(x, y); }
+  h.stroke();
+  var acc = accuracy();
+  $('#out').innerHTML = 'Training steps: <b>' + epoch + '</b><br>Loss: <b>' + (hist.length ? hist[hist.length - 1].toFixed(3) : '–') + '</b><br>Correct: <b>' + Math.round(acc * 100) + ' %</b>' +
+    (epoch > 1500 && acc < 0.9 ? '<br><span class="warn">Stuck: too few hidden neurons for this shape, or an unlucky start. Try more neurons or a new start.</span>' : '');
+}
+function stop() { clearInterval(timer); timer = null; $('#train').textContent = 'train'; }
+$('#train').onclick = function () {
+  if (timer) return stop();
+  this.textContent = 'pause';
+  timer = setInterval(function () { for (var k = 0; k < 15; k++) trainEpoch(); draw(); if (epoch >= 4000) stop(); }, 30);
+};
+$('#step').onclick = function () { stop(); for (var k = 0; k < 10; k++) trainEpoch(); draw(); };
+$('#reset').onclick = function () { stop(); init(); draw(); };
+bind(function (n) {
+  if (n === 'lines') return draw();
+  if (n === 'lr') return;
+  stop(); if (n === 'data' || n === 'noise' || n === 'seed') make(); init(); draw();
+});
+make(); init(); draw(); onResize(draw);
+</script>
+</body>
+</html>

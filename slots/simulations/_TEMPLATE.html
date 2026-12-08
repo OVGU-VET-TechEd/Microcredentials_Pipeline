@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation title</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "sim-id",
+  "title": "Simulation title",
+  "concepts": ["concept one", "concept two"],
+  "height": 560,
+  "variables": [
+    {"name": "a", "type": "range", "min": 0, "max": 10, "step": 1, "default": 3, "meaning": "what this variable controls"},
+    {"name": "mode", "type": "select", "options": ["x", "y"], "default": "x", "meaning": "what this switch controls"}
+  ],
+  "fallback": "A paper-and-pencil version of the same experiment."
+}
+</script>
+<style>/*KIT-CSS*/</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>Short title</h1>
+    <p class="hint">One or two sentences: what the model is and what the learner can change.</p>
+    <label>Variable a <output></output><input type="range" data-var="a" min="0" max="10" step="1" value="3"></label>
+    <label>Mode <select data-var="mode"><option value="x">x</option><option value="y">y</option></select></label>
+    <div class="readout" id="out"></div>
+  </div>
+  <div class="stage">
+    <canvas id="c" aria-label="Describe what the canvas shows"></canvas>
+    <div class="legend"><span><i class="dot A"></i>meaning of colour A</span><span><i class="dot B"></i>meaning of colour B</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+function draw() {
+  var f = fit($('#c')), g = f.ctx, W = f.w, H = f.h, a = val('a');
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = css('--A');
+  g.fillRect(20, H - 20 - a * (H - 40) / 10, 60, a * (H - 40) / 10);
+  $('#out').innerHTML = 'Current value: <b>' + a + '</b>' + (a > 7 ? '<br><span class="warn">Say in words what the learner should notice.</span>' : '');
+}
+bind(function () { draw(); });
+draw(); onResize(draw);
+</script>
+</body>
+</html>

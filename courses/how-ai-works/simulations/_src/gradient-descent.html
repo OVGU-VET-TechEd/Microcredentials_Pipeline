@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning rate: steps down a loss curve</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "gradient-descent",
+  "title": "Learning rate: steps down a loss curve",
+  "concepts": ["gradient (slope)", "learning rate", "convergence", "oscillation and divergence", "local minimum", "momentum"],
+  "height": 560,
+  "variables": [
+    {"name": "lr", "type": "range", "min": 0.01, "max": 1.2, "step": 0.01, "default": 0.1, "meaning": "learning rate (step size factor)"},
+    {"name": "start", "type": "range", "min": -3.5, "max": 3.5, "step": 0.1, "default": 3, "meaning": "starting value of the parameter"},
+    {"name": "momentum", "type": "range", "min": 0, "max": 0.95, "step": 0.05, "default": 0, "meaning": "share of the previous step that is carried on"},
+    {"name": "steps", "type": "range", "min": 1, "max": 60, "step": 1, "default": 20, "meaning": "number of steps"}
+  ],
+  "fallback": "Draw a curve with two valleys. Put a coin on one side and move it a fixed fraction of the slope downhill, again and again. Try small and large fractions."
+}
+</script>
+<style>/*KIT-CSS*/</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>One parameter, one loss curve</h1>
+    <p class="hint">Training changes a parameter step by step. Each step goes downhill: new value = old value − learning rate × slope.</p>
+    <label>Learning rate <output></output><input type="range" data-var="lr" min="0.01" max="1.2" step="0.01" value="0.1" data-digits="2"></label>
+    <label>Start value <output></output><input type="range" data-var="start" min="-3.5" max="3.5" step="0.1" value="3" data-digits="1"></label>
+    <label>Momentum <output></output><input type="range" data-var="momentum" min="0" max="0.95" step="0.05" value="0" data-digits="2"></label>
+    <label>Number of steps <output></output><input type="range" data-var="steps" min="1" max="60" step="1" value="20"></label>
+    <div class="row"><button class="primary" id="play">animate</button></div>
+    <div class="readout" id="out"></div>
+  </div>
+  <div class="stage">
+    <canvas id="c" aria-label="Loss curve with gradient descent steps"></canvas>
+    <div class="legend"><span>curve = loss for each parameter value</span><span><i class="dot B"></i>start</span><span><i class="dot A"></i>steps</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+function L(x) { return x * x * x * x / 20 - x * x / 2 + 0.3 * x + 3; }
+function dL(x) { return x * x * x / 5 - x + 0.3; }
+var shown = Infinity, anim = null;
+function run() {
+  var x = val('start'), v = 0, lr = val('lr'), m = val('momentum'), xs = [x];
+  for (var i = 0; i < val('steps'); i++) {
+    v = m * v - lr * dL(x); x = x + v;
+    if (!isFinite(x) || Math.abs(x) > 50) { xs.push(x > 0 ? 50 : -50); break; }
+    xs.push(x);
+  }
+  return xs;
+}
+function draw() {
+  var f = fit($('#c')), g = f.ctx, W = f.w, H = f.h, pad = 30, A = css('--A'), B = css('--B');
+  var xr = [-4.2, 4.2], yr = [0.5, 6.5];
+  function X(x) { return pad + (x - xr[0]) / (xr[1] - xr[0]) * (W - 2 * pad); }
+  function Y(y) { return H - pad - (y - yr[0]) / (yr[1] - yr[0]) * (H - 2 * pad); }
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#5d676c'; g.font = '12px system-ui'; g.fillText('loss', 6, 16); g.fillText('parameter →', W - 90, H - 8);
+  g.strokeStyle = '#1d2326'; g.lineWidth = 2; g.beginPath();
+  for (var i = 0; i <= 300; i++) { var x = xr[0] + i / 300 * (xr[1] - xr[0]); i ? g.lineTo(X(x), Y(L(x))) : g.moveTo(X(x), Y(L(x))); }
+  g.stroke();
+  var xs = run(), n = Math.min(shown, xs.length - 1);
+  g.strokeStyle = A; g.lineWidth = 1.2;
+  for (i = 1; i <= n; i++) {
+    var a = xs[i - 1], b = xs[i];
+    g.beginPath(); g.moveTo(X(a), Y(Math.min(L(a), 6.4))); g.lineTo(X(Math.max(xr[0], Math.min(xr[1], b))), Y(Math.min(L(b), 6.4))); g.stroke();
+  }
+  for (i = 1; i <= n; i++) { var p = xs[i]; if (p < xr[0] || p > xr[1]) continue; g.beginPath(); g.arc(X(p), Y(Math.min(L(p), 6.4)), 4, 0, 7); g.fillStyle = A; g.globalAlpha = 0.35 + 0.65 * i / n; g.fill(); }
+  g.globalAlpha = 1;
+  g.beginPath(); g.arc(X(xs[0]), Y(L(xs[0])), 6, 0, 7); g.fillStyle = B; g.fill();
+  var end = xs[n], lossEnd = L(end), diverged = Math.abs(end) >= 50 || lossEnd > 50;
+  var tail = xs.slice(Math.max(0, n - 4), n + 1), spread = Math.max.apply(null, tail) - Math.min.apply(null, tail);
+  var verdict = diverged ? '<span class="warn">Diverged: every step overshoots more than the last.</span>' :
+    Math.abs(dL(end)) < 0.02 ? (end < 0 ? 'Settled in the <b>deeper</b> valley (global minimum).' : 'Settled in the <b>shallower</b> valley (a local minimum): it is a valley, but not the lowest one.') :
+    spread > 0.5 ? '<span class="warn">Jumping back and forth across the valley.</span>' : 'Still on the way down – more steps needed.';
+  $('#out').innerHTML = 'After <b>' + n + '</b> steps: parameter <b>' + (diverged ? '±∞' : end.toFixed(2)) + '</b>, loss <b>' + (diverged ? '∞' : lossEnd.toFixed(3)) + '</b><br>' + verdict;
+}
+$('#play').onclick = function () {
+  clearInterval(anim); shown = 0; draw();
+  anim = setInterval(function () { shown++; draw(); if (shown >= val('steps')) { clearInterval(anim); shown = Infinity; } }, 140);
+};
+bind(function () { clearInterval(anim); shown = Infinity; draw(); });
+draw(); onResize(draw);
+</script>
+</body>
+</html>

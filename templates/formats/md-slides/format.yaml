@@ -1,0 +1,8 @@
+# Markdown presentation in LiaScript (one file per unit). Conventions: Teaching/Tools/2026/Templates/CONVENTIONS.md
+label: Markdown presentation (LiaScript, one file per unit)
+markup: liascript
+extension: .md
+unit_file: "{slug}{ext}"
+unit_template: unit.tpl
+include: [hook, concept, example, misconception, simulation, resource, demo, activity, transfer, reflection, evidence, summary]
+simulations: true

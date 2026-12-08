@@ -1,0 +1,10 @@
+# Standalone HTML presentation (one deck per unit). Keys: ← → / Space navigate · N notes · F fullscreen · O overview
+label: HTML presentation (standalone deck per unit)
+markup: html
+extension: .html
+unit_file: "{id}-slides{ext}"
+unit_template: unit.tpl
+index_template: index.tpl
+index_file: index.html
+include: [hook, concept, example, misconception, simulation, resource, demo, activity, transfer, reflection, evidence, summary]
+simulations: true

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bias lab: same model, different errors</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "bias-lab",
+  "title": "Bias lab: same model, different errors",
+  "concepts": ["training data composition", "historical label bias", "measurement bias", "error rates per group", "decision threshold", "fairness trade-offs"],
+  "height": 660,
+  "variables": [
+    {"name": "shareB", "type": "range", "min": 0.05, "max": 0.5, "step": 0.05, "default": 0.15, "meaning": "share of group B in the training data"},
+    {"name": "shift", "type": "range", "min": 0, "max": 1.2, "step": 0.1, "default": 0.6, "meaning": "how much the test underestimates group B (measurement bias)"},
+    {"name": "labelbias", "type": "range", "min": 0, "max": 0.6, "step": 0.05, "default": 0, "meaning": "share of qualified B learners recorded as 'not qualified' in past decisions"},
+    {"name": "threshold", "type": "range", "min": 0.1, "max": 0.9, "step": 0.05, "default": 0.5, "meaning": "probability needed for a recommendation"},
+    {"name": "group", "type": "checkbox", "default": 0, "meaning": "the model may use group membership"},
+    {"name": "seed", "type": "range", "min": 1, "max": 99, "step": 1, "default": 8, "meaning": "random sample"}
+  ],
+  "fallback": "Imagine a placement test that, for group B, measures 10 points too low. Write down 10 learners per group with their true level and their measured score, apply one cut-off score and count per group how many qualified learners are not recommended."
+}
+</script>
+<style>/*KIT-CSS*/
+.sim{grid-template-columns:minmax(240px,310px) minmax(0,1fr)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+td.bad{color:var(--B);font-weight:700}
+.scenario{font-size:12.5px;background:var(--soft);border-radius:8px;padding:8px 10px;margin:0}
+</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>A recommendation model</h1>
+    <p class="scenario">A school wants a model that recommends learners for an advanced course. It is trained on past test scores and past decisions. <b>True ability is equally distributed in group A and group B.</b></p>
+    <label>Group B in training data <output></output><input type="range" data-var="shareB" min="0.05" max="0.5" step="0.05" value="0.15" data-digits="2"></label>
+    <label>Test underestimates B by <output></output><input type="range" data-var="shift" min="0" max="1.2" step="0.1" value="0.6" data-digits="1"></label>
+    <label>Past decisions overlooked qualified B <output></output><input type="range" data-var="labelbias" min="0" max="0.6" step="0.05" value="0" data-digits="2"></label>
+    <label>Threshold for recommendation <output></output><input type="range" data-var="threshold" min="0.1" max="0.9" step="0.05" value="0.5" data-digits="2"></label>
+    <label class="check"><input type="checkbox" data-var="group"> model may use group membership</label>
+    <label>Sample <output></output><input type="range" data-var="seed" min="1" max="99" step="1" value="8"></label>
+  </div>
+  <div class="stage">
+    <canvas id="c" aria-label="Test learners per group by score and decision"></canvas>
+    <div class="readout" id="out"></div>
+    <div class="legend"><span><i class="dot B"></i>truly qualified</span><span><i class="dot A"></i>not qualified</span><span>filled = recommended · hollow = not recommended</span><span>vertical line = score where the model starts recommending (for that group)</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+var trainSet = [], testSet = [], model = null;
+function person(r, isB, shift) {
+  var a = gauss(r), q = a > 0.5 ? 1 : 0, s = a + gauss(r) * 0.4 - (isB ? shift : 0);
+  return { a: a, q: q, s: s, B: isB };
+}
+function make() {
+  var r = rng(val('seed') * 41 + 9), share = val('shareB'), shift = val('shift'), lb = val('labelbias');
+  trainSet = [];
+  for (var i = 0; i < 800; i++) {
+    var p = person(r, r() < share, shift);
+    p.y = p.q; if (p.B && p.q && r() < lb) p.y = 0;   // past decisions: some qualified B learners recorded as not qualified
+    trainSet.push(p);
+  }
+  testSet = [];
+  for (i = 0; i < 400; i++) testSet.push(person(r, i % 2 === 1, shift));
+}
+function feats(p) { return [p.s, val('group') ? (p.B ? 1 : 0) : 0, 1]; }
+function fitModel() {                       // logistic regression, gradient descent
+  var w = [0, 0, 0], lr = 0.5;
+  for (var it = 0; it < 600; it++) {
+    var g = [0, 0, 0];
+    trainSet.forEach(function (p) { var x = feats(p), z = w[0] * x[0] + w[1] * x[1] + w[2], e = 1 / (1 + Math.exp(-z)) - p.y; for (var k = 0; k < 3; k++) g[k] += e * x[k]; });
+    for (var k = 0; k < 3; k++) w[k] -= lr * g[k] / trainSet.length;
+  }
+  model = w;
+}
+function prob(p) { var x = feats(p); return 1 / (1 + Math.exp(-(model[0] * x[0] + model[1] * x[1] + model[2]))); }
+function cutScore(isB) { var t = val('threshold'), z = Math.log(t / (1 - t)); return (z - model[2] - (val('group') && isB ? model[1] : 0)) / model[0]; }
+function stats(isB) {
+  var t = val('threshold'), g = testSet.filter(function (p) { return p.B === isB; }), q = g.filter(function (p) { return p.q; }), nq = g.filter(function (p) { return !p.q; });
+  var rec = function (p) { return prob(p) >= t; };
+  var fn = q.filter(function (p) { return !rec(p); }).length, fp = nq.filter(rec).length, ok = g.filter(function (p) { return rec(p) === !!p.q; }).length;
+  return { n: g.length, sel: g.filter(rec).length / g.length, acc: ok / g.length, fnr: q.length ? fn / q.length : 0, fpr: nq.length ? fp / nq.length : 0, qual: q.length / g.length };
+}
+function draw() {
+  var f = fit($('#c')), g = f.ctx, W = f.w, H = f.h, A = css('--A'), Bc = css('--B'), t = val('threshold');
+  var lo = -3.5, hi = 3.5, pad = 60;
+  function X(s) { return pad + (s - lo) / (hi - lo) * (W - pad - 14); }
+  g.clearRect(0, 0, W, H); g.font = '12px system-ui';
+  [false, true].forEach(function (isB, row) {
+    var y0 = 18 + row * (H - 30) / 2, hh = (H - 30) / 2 - 22, r = rng(row + 5);
+    g.fillStyle = '#1d2326'; g.font = '600 13px system-ui'; g.fillText(isB ? 'Group B' : 'Group A', 4, y0 + hh / 2); g.font = '12px system-ui';
+    g.strokeStyle = '#dcdcd4'; g.strokeRect(pad, y0, W - pad - 14, hh);
+    testSet.filter(function (p) { return p.B === isB; }).forEach(function (p) {
+      var x = X(Math.max(lo, Math.min(hi, p.s))), y = y0 + 6 + r() * (hh - 12), recd = prob(p) >= t;
+      g.beginPath(); g.arc(x, y, 3.6, 0, 7);
+      var col = p.q ? Bc : A;
+      if (recd) { g.fillStyle = col; g.fill(); } else { g.fillStyle = '#fff'; g.fill(); g.strokeStyle = col; g.lineWidth = 1.4; g.stroke(); }
+    });
+    var cs = cutScore(isB);
+    if (cs > lo && cs < hi) { g.strokeStyle = '#1d2326'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(cs), y0); g.lineTo(X(cs), y0 + hh); g.stroke(); }
+    g.fillStyle = '#5d676c'; g.fillText('measured test score →', W - 150, y0 + hh + 14);
+  });
+  var a = stats(false), b = stats(true), pc = function (v) { return Math.round(v * 100) + ' %'; };
+  var gap = b.fnr - a.fnr;
+  $('#out').innerHTML = '<table><tr><th></th><th>truly qualified</th><th>recommended</th><th>correct decisions</th><th>qualified but not recommended</th><th>recommended but not qualified</th></tr>' +
+    '<tr><td>Group A</td><td>' + pc(a.qual) + '</td><td>' + pc(a.sel) + '</td><td>' + pc(a.acc) + '</td><td>' + pc(a.fnr) + '</td><td>' + pc(a.fpr) + '</td></tr>' +
+    '<tr><td>Group B</td><td>' + pc(b.qual) + '</td><td>' + pc(b.sel) + '</td><td>' + pc(b.acc) + '</td><td class="' + (gap > 0.1 ? 'bad' : '') + '">' + pc(b.fnr) + '</td><td>' + pc(b.fpr) + '</td></tr></table>' +
+    (gap > 0.1 ? '<span class="warn">Qualified learners in group B are overlooked ' + Math.round(gap * 100) + ' percentage points more often than in group A – although ability is distributed equally.</span>' : 'Error rates for qualified learners are similar in both groups.');
+}
+bind(function (n) { if (n !== 'threshold') { make(); fitModel(); } draw(); });
+make(); fitModel(); draw(); onResize(draw);
+</script>
+</body>
+</html>

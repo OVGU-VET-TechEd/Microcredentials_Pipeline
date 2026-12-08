@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 · Language Models: The Next-Token Machine – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<main class="deck" aria-live="polite">
+
+<section class="slide slide--title">
+  <p class="eyebrow">Unit 4 / 5 · 6 h</p>
+  <h1>Language Models: The Next-Token Machine</h1>
+  <p class="lede">How AI Works: Concepts You Can See, Change and Teach</p>
+  <div class="intro"><p>How a chatbot writes – token by token, drawn from probabilities – and why fluent text can be false.</p></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">U4</p>
+  <h2>Learning outcomes</h2>
+  <div class="body"><ul>
+<li><strong>U4.LO1</strong> explain text generation as repeated next-token prediction from probabilities learned from text</li>
+<li><strong>U4.LO2</strong> explain how temperature changes the sampling and the character of generated text</li>
+<li><strong>U4.LO3</strong> explain hallucination as a structural consequence of generating plausible continuations</li>
+</ul></div>
+</section>
+
+<section class="slide slide--hook" id="U4.h1">
+  <p class="eyebrow">U4.h1</p>
+  <h2>A confident answer – and it is wrong</h2>
+  <div class="body"><p>A pupil asks a chatbot for the source of a quotation for her presentation. The chatbot gives an author, a book title and a page number. The text reads well. The book does not exist.</p>
+<p>Was that a lie? A glitch? Or a predictable result of how the system produces text? By the end of this unit you will have built a tiny text generator that makes the same kind of error – and you will be able to explain why.</p></div>
+  
+</section>
+<section class="slide slide--concept" id="U4.c1">
+  <p class="eyebrow">U4.c1</p>
+  <h2>Tokens and next-token probabilities</h2>
+  <div class="body"><ul>
+<li>Text → <strong>tokens</strong> (words, word pieces, punctuation).</li>
+<li>Model: context → <strong>probability for every next token</strong> (<a class="cite" href="#ref-jurafsky2025" title="Jurafsky, D., &amp; Martin, J. H. (2025). *Speech and language processing* (3rd ed., online draft).">Jurafsky &amp; Martin, 2025</a>).</li>
+<li>Writing = choose a token, append, repeat.</li>
+<li>n-gram: counting · LLM: transformer with billions of trained parameters (<a class="cite" href="#ref-vaswani2017" title="Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. *Advances in Neural Information Processing Systems, 30*.">Vaswani et al., 2017</a>).</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>A language model computes probabilities for the next token from the context – and writes by repeating this step.</p></div>
+  
+</section>
+<section class="slide slide--simulation" id="U4.s1">
+  <p class="eyebrow">Simulation · 60 min</p>
+  <h2>Build your own next-token machine</h2>
+  <div class="poe">
+    <div class="predict"><strong>Predict</strong><p>The model was "trained" on 12 true sentences about space. It only uses counts of which token followed which. Will all generated sentences be true? Will they all be copies of the training sentences?</p></div>
+    <div class="sim-frame step"><iframe src="simulations/next-token.html?corpus=space&amp;context=1" title="A tiny language model: next-token prediction" loading="lazy"></iframe>
+      <a class="small" href="simulations/next-token.html?corpus=space&amp;context=1" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    <div class="observe step"><strong>Observe</strong><ol>
+<li>Press <strong>next token</strong> several times and watch the probability bars change with the context.</li>
+<li>Press <strong>10 sentences</strong>. Count the copies and the new recombinations.</li>
+<li>Set the context length to 2 and 3 and generate again.</li>
+<li>Choose <em>my own text</em> and write 8–10 true sentences on a school topic of your choice; generate 10 sentences.</li>
+</ol></div>
+    <div class="explain step"><strong>Explain</strong><p>Pick one new sentence that is false (e.g. "the earth orbits the moon"). Explain, step by step from the probability bars, how the model produced it. Why does a longer context produce more copies and fewer new sentences?</p></div>
+  </div>
+  <aside class="notes">If this does not load: <p>Write 8 short true sentences on a sheet. Cut them into words. Start with "the" and always pick a word that followed the current word somewhere in your sentences. Check each new sentence: is it in your list? Is it true?</p></aside>
+</section>
+<section class="slide slide--concept" id="U4.c2">
+  <p class="eyebrow">U4.c2</p>
+  <h2>From probabilities to a choice: sampling and temperature</h2>
+  <div class="body"><ul>
+<li><strong>Greedy:</strong> always the top token → predictable, repetitive.</li>
+<li><strong>Sampling:</strong> random draw by probability → varied.</li>
+<li><strong>Temperature:</strong> low = sharper · high = flatter.</li>
+<li><strong>Top-k / top-p:</strong> draw only among the best candidates (<a class="cite" href="#ref-holtzman2020" title="Holtzman, A., Buys, J., Du, L., Forbes, M., &amp; Choi, Y. (2020). The curious case of neural text degeneration. *International Conference on Learning Representations (ICLR)*.">Holtzman et al., 2020</a>).</li>
+</ul></div>
+  
+  
+</section>
+<section class="slide slide--simulation" id="U4.s2">
+  <p class="eyebrow">Simulation · 40 min</p>
+  <h2>Turn up the temperature</h2>
+  <div class="poe">
+    <div class="predict"><strong>Predict</strong><p>At temperature 1, "homework" has the highest probability. What will happen to its probability at temperature 0.2 and at 3? How often will "taxes" be drawn in 200 draws at each temperature?</p></div>
+    <div class="sim-frame step"><iframe src="simulations/temperature.html?T=1&amp;context=homework" title="Temperature: from scores to probabilities to a choice" loading="lazy"></iframe>
+      <a class="small" href="simulations/temperature.html?T=1&amp;context=homework" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    <div class="observe step"><strong>Observe</strong><p>Draw 200 words at temperatures 0.2, 1 and 3. Then set top-k to 2 and repeat at temperature 3. Switch to the <em>capital city</em> sentence: what do the probabilities of "Canberra" and "Sydney" mean for a factual question?</p></div>
+    <div class="explain step"><strong>Explain</strong><p>Explain in your own words what temperature does to the distribution and why a factual answer can change between two identical questions.</p></div>
+  </div>
+  <aside class="notes">If this does not load: <p>Write six words on cards and give each a number of tickets (e.g. 8, 4, 2, 1, 1, 1). Draw a ticket blindly 20 times. Then make the differences bigger (square the numbers) or smaller (all cards nearly equal) and draw again.</p></aside>
+</section>
+<section class="slide slide--resource" id="U4.r1">
+  <p class="eyebrow">Web resource · 45 min</p>
+  <h2>Transformer Explainer: a real language model in your browser</h2>
+  <div class="body"><strong>Why this resource</strong><p>Transformer Explainer runs a small real language model (GPT-2) in the browser and shows how it turns a text into probabilities for the next token, including a temperature slider (<a class="cite" href="#ref-cho2024" title="Cho, A., Kim, G. C., Karpekov, A., Helbling, A., Wang, Z. J., Lee, S., Hoover, B., &amp; Chau, D. H. (2024). *Transformer Explainer: Interactive learning of text-generative models* (arXiv:2408.04619). arXiv.">Cho et al., 2024</a>). It connects your toy model with a real one.</p></div>
+  <p><a class="button" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://poloclub.github.io/transformer-explainer/</span></p>
+  <div class="task step"><strong>Your task</strong><p>Enter a sentence beginning of your own. 1. Look at the list of next-token probabilities at the end of the pipeline. 2. Change the temperature and watch the distribution. 3. Generate several continuations. Note one similarity and one difference to your next-token machine.</p></div>
+  <aside class="notes">If this does not load: <p>Use the next-token machine with context length 3 and your own text, and compare it with context length 1: describe how more context changes the probabilities.</p></aside>
+</section>
+<section class="slide slide--concept" id="U4.c3">
+  <p class="eyebrow">U4.c3</p>
+  <h2>Plausible is not the same as true</h2>
+  <div class="body"><ul>
+<li>Each token = a likely continuation of the <strong>text</strong>, not a checked fact.</li>
+<li><strong>Hallucination</strong>: fluent but unsupported or false output (<a class="cite" href="#ref-ji2023" title="Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., &amp; Fung, P. (2023). Survey of hallucination in natural language generation. *ACM Computing Surveys, 55*(12), Article 248.">Ji et al., 2023</a>).</li>
+<li>Structural, not a rare glitch – training rewards confident guessing (<a class="cite" href="#ref-kalai2025" title="Kalai, A. T., Nachum, O., Vempala, S. S., &amp; Zhang, E. (2025). *Why language models hallucinate* (arXiv:2509.04664). arXiv.">Kalai et al., 2025</a>).</li>
+<li>Search/retrieval helps, but the answer is still generated.</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>Language models generate plausible text; whether it is true must be checked outside the model.</p></div>
+  
+</section>
+<section class="slide slide--misconception" id="U4.m1">
+  <p class="eyebrow">U4.m1</p>
+  <h2>The chatbot looks the answer up</h2>
+  <div class="myth"><strong>Common belief</strong><p>A chatbot answers by looking up the correct answer in a big database.</p></div>
+  <div class="fact step"><strong>More accurate</strong><p>A language model generates its answer token by token from probabilities computed by its parameters. There is no table of stored answers. Facts that appear frequently in the training text often come out correctly – rare facts, exact numbers and references are where errors are most likely.</p>
+<p>A useful test with pupils: ask a chatbot for the sources of a claim and check whether they exist.</p></div>
+  
+</section>
+<section class="slide slide--reflection" id="U4.f1">
+  <p class="eyebrow">Reflection</p>
+  <h2>Your own use of chatbots</h2>
+  <blockquote class="prompt"><p>In which of your own uses of a chatbot would a fluent but false answer have mattered most? What would you check, and how, after this unit?</p></blockquote>
+</section>
+<section class="slide slide--transfer" id="U4.t1">
+  <p class="eyebrow">In your classroom</p>
+  <h2>A next-token lesson for pupils</h2>
+  <div class="body"><p>The paper version of the next-token machine needs no computer and works from grade 7:</p>
+<ol>
+<li>Each group writes 8 true sentences about the current subject topic.</li>
+<li>Cut into word cards; generate new sentences by the rule "pick a word that followed the current word".</li>
+<li>Sort the results into <em>copied – new and true – new and false</em>.</li>
+<li>Discussion: "What would a chatbot have to do to avoid the false ones?"</li>
+</ol>
+<p>Pupils experience directly that fluent output is a by-product of the procedure – a stronger argument than any warning.</p></div>
+  
+</section>
+<section class="slide slide--evidence" id="U4.e1">
+  <p class="eyebrow">Evidence task · 65 min</p>
+  <h2>Generator lab notebook</h2>
+  <div class="body"><p>Document your work with the next-token machine on your <strong>own</strong> training text (8–12 true sentences on a school topic):</p>
+<p><strong>A. Mechanism</strong> – one generated sentence explained token by token with screenshots of the probability bars.</p>
+<p><strong>B. Temperature</strong> – generated output at three temperatures (e.g. 0.2, 1, 2.5) and an explanation of the differences.</p>
+<p><strong>C. Fluent but false</strong> – one generated sentence that is fluent and false, with a mechanistic explanation of how it arose, and one rule for pupils' use of chatbots that follows from it.</p></div>
+  <div class="task"><strong>Output</strong><p>One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U4_&lt;your name&gt;</code>.</p></div>
+  <div class="small criteria"><ul>
+<li><strong>U4.K1</strong> (C4) Explains with own generator output how each token follows from the probabilities given the context.</li>
+<li><strong>U4.K2</strong> (C4) Documents output at three temperatures and explains the differences.</li>
+<li><strong>U4.K3</strong> (C4) Identifies a fluent but false generated sentence and explains mechanistically why it was produced.</li>
+</ul></div>
+</section>
+<section class="slide slide--summary" id="U4.z1">
+  <p class="eyebrow">Summary</p>
+  <h2>Summary</h2>
+  <div class="body"><ul>
+<li>A language model computes <strong>probabilities for the next token</strong> from the context and writes by repeating this step.</li>
+<li><strong>Sampling</strong> and <strong>temperature</strong> decide which token is actually chosen – variation is built in.</li>
+<li>Fluent output is a likely continuation, <strong>not a checked fact</strong>: hallucination is structural.</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>Plausible text is the product; truth has to be checked separately.</p></div>
+</section>
+
+<section class="slide slide--sources" id="sources">
+  <h2>Sources</h2>
+  <div class="body small"><ol class="sources">
+<li id="ref-jurafsky2025">Jurafsky, D., &amp; Martin, J. H. (2025). <em>Speech and language processing</em> (3rd ed., online draft). <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li id="ref-vaswani2017">Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. <em>Advances in Neural Information Processing Systems, 30</em>. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+<li id="ref-holtzman2020">Holtzman, A., Buys, J., Du, L., Forbes, M., &amp; Choi, Y. (2020). The curious case of neural text degeneration. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1904.09751">https://arxiv.org/abs/1904.09751</a></li>
+<li id="ref-cho2024">Cho, A., Kim, G. C., Karpekov, A., Helbling, A., Wang, Z. J., Lee, S., Hoover, B., &amp; Chau, D. H. (2024). <em>Transformer Explainer: Interactive learning of text-generative models</em> (arXiv:2408.04619). arXiv. <a href="https://arxiv.org/abs/2408.04619">https://arxiv.org/abs/2408.04619</a></li>
+<li id="ref-ji2023">Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., &amp; Fung, P. (2023). Survey of hallucination in natural language generation. <em>ACM Computing Surveys, 55</em>(12), Article 248. <a href="https://doi.org/10.1145/3571730">https://doi.org/10.1145/3571730</a></li>
+<li id="ref-kalai2025">Kalai, A. T., Nachum, O., Vempala, S. S., &amp; Zhang, E. (2025). <em>Why language models hallucinate</em> (arXiv:2509.04664). arXiv. <a href="https://arxiv.org/abs/2509.04664">https://arxiv.org/abs/2509.04664</a></li>
+<li id="ref-bender2021">Bender, E. M., Gebru, T., McMillan-Major, A., &amp; Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? <em>Proceedings of FAccT '21</em>, 610–623. <a href="https://doi.org/10.1145/3442188.3445922">https://doi.org/10.1145/3442188.3445922</a></li>
+</ol></div>
+</section>
+
+</main>
+<footer class="deck-bar">
+  <span class="deck-stamp">Draft · core content not yet released (no QA record)</span>
+  <span class="deck-count"></span>
+  <span class="deck-progress"><span></span></span>
+</footer>
+<script src="assets/deck.js"></script>
+</body>
+</html>

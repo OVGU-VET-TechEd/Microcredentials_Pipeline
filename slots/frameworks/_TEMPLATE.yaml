@@ -1,0 +1,21 @@
+# Competency framework slot. Copy to <short-name>.yaml and reference it with `framework: {ref: slots/frameworks/<file>}`.
+# Courses then point to framework entries with competencies[].framework_ref: <entry id>.
+id: framework-id
+title: Full title of the framework
+version: ""
+publisher: ""
+url: ""
+licence: ""                      # can its text be quoted verbatim in course material?
+levels:                           # progression levels, if the framework has them
+  - id: L1
+    label: ""
+dimensions:                       # areas / domains
+  - id: D1
+    label: ""
+entries:                          # the competencies you want to map to (not necessarily the whole framework)
+  - id: D1.L1                     # stable id used in framework_ref
+    dimension: D1
+    level: L1
+    title: ""
+    statement: ""                 # verbatim where the licence allows
+    learning_objectives: []       # optional finer-grained objectives

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature: from scores to probabilities to a choice</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "temperature",
+  "title": "Temperature: from scores to probabilities to a choice",
+  "concepts": ["scores (logits)", "softmax probabilities", "temperature", "sampling", "greedy choice", "top-k"],
+  "height": 600,
+  "variables": [
+    {"name": "T", "type": "range", "min": 0.1, "max": 3, "step": 0.1, "default": 1, "meaning": "temperature"},
+    {"name": "topk", "type": "range", "min": 1, "max": 6, "step": 1, "default": 6, "meaning": "only the k most likely words may be chosen"},
+    {"name": "context", "type": "select", "options": ["homework", "weather", "capital"], "default": "homework", "meaning": "sentence to continue"}
+  ],
+  "fallback": "Write six words on cards and give each a number of tickets (e.g. 8, 4, 2, 1, 1, 1). Draw a ticket blindly 20 times. Then make the differences bigger (square the numbers) or smaller (all cards nearly equal) and draw again."
+}
+</script>
+<style>/*KIT-CSS*/
+.ctx{font:18px/1.4 Georgia,serif;padding:10px 12px;background:var(--soft);border-radius:8px}
+.ctx b{color:var(--B)}
+.scores label{grid-template-columns:5.5em 1fr 3em}
+.scores input[type=range]{grid-column:auto}
+</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>How the next word is chosen</h1>
+    <p class="hint">A language model gives every possible next word a score. Softmax turns scores into probabilities; then one word is drawn at random.</p>
+    <label>Sentence <select data-var="context"><option value="homework" selected>homework</option><option value="weather">weather</option><option value="capital">capital city</option></select></label>
+    <label>Temperature <output></output><input type="range" data-var="T" min="0.1" max="3" step="0.1" value="1" data-digits="1"></label>
+    <label>Top-k (allowed candidates) <output></output><input type="range" data-var="topk" min="1" max="6" step="1" value="6"></label>
+    <p class="hint">Scores (edit them):</p>
+    <div class="scores" id="scores"></div>
+    <div class="row"><button class="primary" id="one">draw 1 word</button><button id="many">draw 200 words</button><button id="clear">clear</button></div>
+  </div>
+  <div class="stage">
+    <div class="ctx" id="ctx"></div>
+    <canvas id="c" aria-label="Probability per candidate word and sample counts"></canvas>
+    <div class="readout" id="out"></div>
+    <div class="legend"><span>bar = probability</span><span>orange marker = share in your draws</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+var CTX = {
+  homework: { text: 'After school, the students did their', words: ['homework', 'best', 'chores', 'exercises', 'laundry', 'taxes'], s: [5.2, 3.1, 2.6, 2.4, 1.0, -0.5] },
+  weather: { text: 'Take an umbrella, it will probably', words: ['rain', 'help', 'snow', 'be', 'storm', 'sing'], s: [5.0, 2.0, 2.6, 2.9, 1.6, -1.5] },
+  capital: { text: 'The capital of Australia is', words: ['Canberra', 'Sydney', 'Melbourne', 'a', 'located', 'Vienna'], s: [3.4, 3.0, 1.9, 1.5, 1.4, -1.0] }
+};
+var scores = [], counts = [], drawn = 0, last = null, r = rng(42);
+function load() {
+  var c = CTX[val('context')]; scores = c.s.slice(); counts = scores.map(function () { return 0; }); drawn = 0; last = null;
+  var box = $('#scores'); box.innerHTML = '';
+  c.words.forEach(function (w, i) {
+    var l = document.createElement('label');
+    l.innerHTML = '<span></span><input type="range" min="-3" max="7" step="0.1"><output></output>';
+    l.querySelector('span').textContent = w;
+    var inp = l.querySelector('input'); inp.value = scores[i]; l.querySelector('output').textContent = scores[i].toFixed(1);
+    inp.addEventListener('input', function () { scores[i] = parseFloat(inp.value); l.querySelector('output').textContent = scores[i].toFixed(1); resetCounts(); draw(); });
+    box.appendChild(l);
+  });
+}
+function resetCounts() { counts = scores.map(function () { return 0; }); drawn = 0; last = null; }
+function probs() {
+  var T = val('T'), k = val('topk'), idx = scores.map(function (s, i) { return i; }).sort(function (a, b) { return scores[b] - scores[a]; });
+  var allowed = {}; idx.slice(0, k).forEach(function (i) { allowed[i] = 1; });
+  var m = Math.max.apply(null, scores), ex = scores.map(function (s, i) { return allowed[i] ? Math.exp((s - m) / T) : 0; });
+  var Z = ex.reduce(function (a, b) { return a + b; }, 0);
+  return ex.map(function (e) { return e / Z; });
+}
+function sample() { var p = probs(), u = r(), acc = 0; for (var i = 0; i < p.length; i++) { acc += p[i]; if (u < acc) return i; } return p.length - 1; }
+function draw() {
+  var c = CTX[val('context')], p = probs();
+  $('#ctx').innerHTML = '';
+  $('#ctx').appendChild(document.createTextNode(c.text + ' '));
+  var b = document.createElement('b'); b.textContent = last === null ? '___' : c.words[last]; $('#ctx').appendChild(b);
+  var f = fit($('#c')), g = f.ctx, W = f.w, H = f.h, n = p.length, bw = (W - 40) / n, A = css('--A'), B = css('--B');
+  g.clearRect(0, 0, W, H); g.font = '13px system-ui'; g.textAlign = 'center';
+  for (var i = 0; i < n; i++) {
+    var x = 20 + i * bw, h = p[i] * (H - 60);
+    g.fillStyle = p[i] > 0 ? A : '#dcdcd4'; g.globalAlpha = p[i] > 0 ? 0.85 : 0.6; g.fillRect(x + bw * 0.18, H - 30 - h, bw * 0.64, h); g.globalAlpha = 1;
+    g.fillStyle = '#1d2326'; g.fillText(c.words[i], x + bw / 2, H - 12);
+    g.fillText((p[i] * 100).toFixed(1) + ' %', x + bw / 2, H - 36 - h);
+    if (drawn) { var y = H - 30 - counts[i] / drawn * (H - 60); g.fillStyle = B; g.fillRect(x + bw * 0.1, y - 2, bw * 0.8, 4); }
+  }
+  g.textAlign = 'left';
+  var top = Math.max.apply(null, p), H2 = -p.reduce(function (a, q) { return q > 0 ? a + q * Math.log2(q) : a; }, 0);
+  $('#out').innerHTML = 'Most likely word gets <b>' + (top * 100).toFixed(1) + ' %</b> · uncertainty (entropy) <b>' + H2.toFixed(2) + ' bits</b>' +
+    (drawn ? '<br>Draws: <b>' + drawn + '</b> – ' + c.words.map(function (w, i) { return w + ' ' + counts[i]; }).join(' · ') : '') +
+    (val('T') <= 0.2 ? '<br>Very low temperature: almost always the top word (nearly "greedy").' : '');
+}
+$('#one').onclick = function () { var i = sample(); counts[i]++; drawn++; last = i; draw(); };
+$('#many').onclick = function () { for (var k = 0; k < 200; k++) { var i = sample(); counts[i]++; drawn++; last = i; } draw(); };
+$('#clear').onclick = function () { resetCounts(); draw(); };
+bind(function (n) { if (n === 'context') load(); else resetCounts(); draw(); });
+load(); draw(); onResize(draw);
+</script>
+</body>
+</html>

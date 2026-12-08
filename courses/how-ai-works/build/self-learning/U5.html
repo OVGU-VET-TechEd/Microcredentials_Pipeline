@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 · AI in the Classroom: Bias, Reliability, Responsibility – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body class="">
+<header class="topbar">
+  <a class="home" href="index.html">How AI Works: Concepts You Can See, Change and Teach</a>
+  <div class="progress" role="progressbar" aria-label="Progress"><span class="bar"></span></div>
+  <span class="progress-label"></span>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Units">
+    <ol class="units-nav">
+<li class=""><a href="U1.html">U1 · Learning from Examples</a></li>
+<li class=""><a href="U2.html">U2 · Learning as Optimisation</a></li>
+<li class=""><a href="U3.html">U3 · Neural Networks: Many Simple Units</a></li>
+<li class=""><a href="U4.html">U4 · Language Models: The Next-Token Machine</a></li>
+<li class="current"><a href="U5.html">U5 · AI in the Classroom: Bias, Reliability, Responsibility</a></li>
+    </ol>
+    <ol class="toc"></ol>
+  </nav>
+  <main>
+    <header class="unit-head">
+      <p class="eyebrow">Unit 5 / 5 · 6 h</p>
+      <h1>AI in the Classroom: Bias, Reliability, Responsibility</h1>
+      <div class="lede"><p>Same model, different errors – and how to decide whether a tool belongs in your lesson.</p></div>
+      <div class="unit-meta">
+        <div><h2>Learning outcomes</h2><ul>
+<li><strong>U5.LO1</strong> explain how unbalanced, biased or mismeasured training data lead to unequal error rates across groups</li>
+<li><strong>U5.LO2</strong> assess an AI tool for a lesson against data protection, bias and reliability, transparency, human oversight and pedagogical value</li>
+<li><strong>U5.LO3</strong> justify a decision (use, adapt or reject) for a concrete teaching situation</li>
+</ul></div>
+        <div><h2>Competencies</h2><ul>
+<li><strong>C5</strong> Evaluate an AI tool for a concrete teaching situation with respect to data bias, reliability, data protection and pedagogical value, and justify a decision.</li>
+</ul></div>
+      </div>
+    </header>
+<section class="block block--hook" id="U5.h1" data-block="U5.h1" data-minutes="15" data-title="A tool recommends pupils for the advanced course">
+  <header class="block-head"><span class="block-type">Starting point</span><span class="block-min">15 min</span></header>
+  <h2>A tool recommends pupils for the advanced course</h2>
+  <div class="prose"><p>A provider offers a tool that recommends pupils for an advanced maths course. It was trained on test scores and on the course decisions of previous years. It is "objective", the advert says, "because it is based on data, not on opinions".</p>
+<p>You now have the tools to look behind such a claim: the model learned from examples (U1), its parameters were fitted to those examples (U2), and it reproduces patterns in them (U3, U4). So what happens when the examples themselves are skewed?</p></div>
+  <label class="done"><input type="checkbox" data-done="U5.h1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U5.c1" data-block="U5.c1" data-minutes="30" data-title="Where bias enters a model">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">30 min</span></header>
+  <h2>Where bias enters a model</h2>
+  <div class="prose"><p>A model fitted to data reproduces the patterns in that data – including patterns that are unfair or simply wrong for some groups. Bias can enter at several points (<a class="cite" href="#ref-barocas2023" title="Barocas, S., Hardt, M., &amp; Narayanan, A. (2023). *Fairness and machine learning: Limitations and opportunities*. MIT Press.">Barocas et al., 2023</a>):</p>
+<ul>
+<li><strong>Representation:</strong> a group is rare in the training data, so the fitted parameters mainly reflect the other groups.</li>
+<li><strong>Measurement:</strong> the features measure the same ability differently for different groups (e.g. a test in a language that some pupils speak less well).</li>
+<li><strong>Labels:</strong> past decisions used as "correct" labels were themselves unequal.</li>
+<li><strong>Use:</strong> a model is applied to people unlike those it was trained on, or its threshold is set without looking at who bears the errors.</li>
+</ul>
+<p>The result is often not a lower accuracy overall but <strong>unequal error rates</strong> between groups. A well-known audit of commercial face-analysis systems found error rates of up to 34.7 % for darker-skinned women and below 1 % for lighter-skinned men (<a class="cite" href="#ref-buolamwini2018" title="Buolamwini, J., &amp; Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. *Proceedings of Machine Learning Research, 81*, 77–91.">Buolamwini &amp; Gebru, 2018</a>).</p></div>
+  <aside class="key"><strong>Key message</strong><p>A model is only as fair as the data, labels and thresholds it is built from.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U5.c1"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U5.s1" data-block="U5.s1" data-minutes="70" data-title="Bias lab: same model, different errors">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">70 min</span></header>
+  <h2>Bias lab: same model, different errors</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>True ability is distributed equally in both groups, but the test underestimates group B a little, and group B is rare in the training data. Will the model overlook qualified learners in both groups equally often?</p>
+      <textarea data-save="MC-AIW-01:U5.s1:predict" data-label="Bias lab: same model, different errors – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><ol>
+<li>Read the table: compare "qualified but not recommended" for A and B.</li>
+<li>Set the measurement shift to 0 – what changes?</li>
+<li>Set the shift back to 0.6 and raise the share of B in the training data to 0.5.</li>
+<li>Set shift 0 and raise "past decisions overlooked qualified B" to 0.4.</li>
+<li>Try "model may use group membership" and the threshold slider.</li>
+</ol>
+      <figure class="sim"><iframe src="simulations/bias-lab.html?shareB=0.15&amp;shift=0.6&amp;labelbias=0" title="Bias lab: same model, different errors" style="height:660px" loading="lazy"></iframe>
+        <figcaption>Bias lab: same model, different errors · <a href="simulations/bias-lab.html?shareB=0.15&amp;shift=0.6&amp;labelbias=0" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U5.s1:observe" data-label="Bias lab: same model, different errors – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>For each of the three data problems (rare group, mismeasured group, biased past labels), explain how it changes the error rate of qualified learners in group B. Which change of the threshold helps one group and harms the other?</p>
+      <textarea data-save="MC-AIW-01:U5.s1:explain" data-label="Bias lab: same model, different errors – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  <div class="prose small"><p>In real systems, different fairness measures (equal selection rates, equal error rates) can generally not all be satisfied at once; choosing between them is a value decision, not a technical one (<a class="cite" href="#ref-barocas2023" title="Barocas, S., Hardt, M., &amp; Narayanan, A. (2023). *Fairness and machine learning: Limitations and opportunities*. MIT Press.">Barocas et al., 2023</a>).</p></div>
+  <details class="fallback"><summary>If this does not load</summary><p>Imagine a placement test that, for group B, measures 10 points too low. Write down 10 learners per group with their true level and their measured score, apply one cut-off score and count per group how many qualified learners are not recommended.</p></details>
+  <label class="done"><input type="checkbox" data-done="U5.s1"> Mark as done</label>
+</section>
+<section class="block block--resource" id="U5.r1" data-block="U5.r1" data-minutes="30" data-title="Gender Shades">
+  <header class="block-head"><span class="block-type">Web resource</span><span class="block-min">30 min</span></header>
+  <h2>Gender Shades</h2>
+  <div class="prose"><h3>Why this resource</h3><p>The project website of the Gender Shades audit presents the results per group of four combinations of skin type and gender, with a short video (<a class="cite" href="#ref-buolamwini2018" title="Buolamwini, J., &amp; Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. *Proceedings of Machine Learning Research, 81*, 77–91.">Buolamwini &amp; Gebru, 2018</a>). It shows unequal error rates in deployed commercial products, not in a toy model.</p></div>
+  <p><a class="button" href="http://gendershades.org" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">http://gendershades.org</span></p>
+  <div class="task"><strong>Your task</strong><p>Look at the results per group. Note the largest and the smallest error rate and the likely causes the authors name. Compare them with the three data problems from the bias lab: which ones apply here?</p></div>
+  <textarea data-save="MC-AIW-01:U5.r1" data-label="Gender Shades" placeholder="Your notes" rows="3"></textarea>
+  <details class="fallback"><summary>If this does not load</summary><p>Read the abstract and the results table of the paper (link in the sources) and answer the same questions.</p></details>
+  <label class="done"><input type="checkbox" data-done="U5.r1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U5.c2" data-block="U5.c2" data-minutes="30" data-title="Reliability, data protection and the legal frame">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">30 min</span></header>
+  <h2>Reliability, data protection and the legal frame</h2>
+  <div class="prose"><p>Before an AI tool is used with pupils, three further questions are as important as bias.</p>
+<p><strong>Reliability.</strong> How often is the output wrong, and does anyone notice? Generative tools produce fluent errors (U4). A tool is only suitable where errors are checked by a person or are harmless.</p>
+<p><strong>Data protection.</strong> The General Data Protection Regulation applies to every tool that processes personal data of pupils: there must be a legal basis, data must be limited to what is necessary (<em>data minimisation</em>), and people have the right not to be subject to decisions based solely on automated processing that significantly affect them (<a class="cite" href="#ref-gdpr2016" title="Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation). *Official Journal of the European Union*, L 119, 1–88.">GDPR, 2016, Art. 5, Art. 22</a>). Many free tools use inputs for further training – unsuitable for pupil data.</p>
+<p><strong>Legal frame for AI.</strong> The EU AI Act treats several uses in education as <strong>high-risk</strong>, among them AI systems that decide on admission, evaluate learning outcomes, assess the appropriate level of education or monitor pupils during tests (<a class="cite" href="#ref-euaiact2024" title="Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L, 12.7.2024.">EU AI Act, 2024, Annex III</a>). Emotion recognition in educational institutions is prohibited except for medical or safety reasons (<a class="cite" href="#ref-euaiact2024" title="Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L, 12.7.2024.">EU AI Act, 2024, Art. 5</a>). Institutions that use AI must ensure sufficient AI literacy of their staff (<a class="cite" href="#ref-euaiact2024" title="Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L, 12.7.2024.">EU AI Act, 2024, Art. 4</a>). The obligations apply in stages; check the current state for your school.</p></div>
+  
+  <label class="done"><input type="checkbox" data-done="U5.c2"> Mark as done</label>
+</section>
+<section class="block block--resource" id="U5.r2" data-block="U5.r2" data-minutes="25" data-title="UNESCO guidance for generative AI in education">
+  <header class="block-head"><span class="block-type">Web resource</span><span class="block-min">25 min</span></header>
+  <h2>UNESCO guidance for generative AI in education</h2>
+  <div class="prose"><h3>Why this resource</h3><p>UNESCO's guidance sets out steps for regulating generative AI in education and research and for its pedagogically appropriate use, including the protection of learners' data and a proposed minimum age for independent use (<a class="cite" href="#ref-unesco2023" title="Miao, F., &amp; Holmes, W. (2023). *Guidance for generative AI in education and research*. UNESCO.">Miao &amp; Holmes, 2023</a>).</p></div>
+  <p><a class="button" href="https://doi.org/10.54675/EWZM9535" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://doi.org/10.54675/EWZM9535</span></p>
+  <div class="task"><strong>Your task</strong><p>Read the executive summary and the section on regulating the use of generative AI in education. Note three recommendations that apply to a teacher's decision about a single tool, and add them to your assessment checklist.</p></div>
+  <textarea data-save="MC-AIW-01:U5.r2" data-label="UNESCO guidance for generative AI in education" placeholder="Your notes" rows="3"></textarea>
+  <details class="fallback"><summary>If this does not load</summary><p>Search your school's or federal state's current guidance on AI tools and note three requirements it sets for teachers.</p></details>
+  <label class="done"><input type="checkbox" data-done="U5.r2"> Mark as done</label>
+</section>
+<section class="block block--activity" id="U5.a1" data-block="U5.a1" data-minutes="40" data-title="Assess a tool with the checklist">
+  <header class="block-head"><span class="block-type">Activity</span><span class="block-min">40 min</span></header>
+  <h2>Assess a tool with the checklist</h2>
+  <div class="prose"><p>Choose one AI tool you might use in a lesson (a chatbot, a feedback tool, a translation or image tool). Assess it with this grid, using the provider's own documentation and a short test:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Guiding question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pedagogical value</td>
+<td>Which learning goal does it serve better than the alternative without AI?</td>
+</tr>
+<tr>
+<td>Data protection</td>
+<td>Which personal data are processed, where, and are inputs used for training? Is there a legal basis?</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>For which pupils could outputs be systematically worse (language, dialect, disability, background)?</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>How often are outputs wrong in your test, and who will notice?</td>
+</tr>
+<tr>
+<td>Transparency</td>
+<td>Is it clear to pupils that AI is involved and how outputs arise?</td>
+</tr>
+<tr>
+<td>Human oversight and legal frame</td>
+<td>Does a teacher check every consequential output? Is the use high-risk or prohibited under the AI Act?</td>
+</tr>
+</tbody>
+</table></div>
+  <div class="task"><strong>Output</strong><p>The completed grid – it is part A of your evidence task.</p></div>
+  <textarea data-save="MC-AIW-01:U5.a1" data-label="Assess a tool with the checklist" placeholder="Your notes" rows="4"></textarea>
+  <label class="done"><input type="checkbox" data-done="U5.a1"> Mark as done</label>
+</section>
+<section class="block block--misconception" id="U5.m1" data-block="U5.m1" data-minutes="15" data-title="Mathematics is neutral, so the model is neutral">
+  <header class="block-head"><span class="block-type">Misconception</span><span class="block-min">15 min</span></header>
+  <h2>Mathematics is neutral, so the model is neutral</h2>
+  <div class="myth-fact">
+    <div class="myth"><strong>Common belief</strong><p>A model is objective because it is mathematics, not opinion.</p></div>
+    <div class="fact"><strong>More accurate</strong><p>The computation is fixed, but which data are collected, which past decisions serve as labels, which features are measured and where the threshold is set are human choices. The model reproduces their consequences consistently – including unfair ones (<a class="cite" href="#ref-barocas2023" title="Barocas, S., Hardt, M., &amp; Narayanan, A. (2023). *Fairness and machine learning: Limitations and opportunities*. MIT Press.">Barocas et al., 2023</a>).</p></div>
+  </div>
+  
+  <label class="done"><input type="checkbox" data-done="U5.m1"> Mark as done</label>
+</section>
+<section class="block block--reflection" id="U5.f1" data-block="U5.f1" data-minutes="15" data-title="Who carries the errors?">
+  <header class="block-head"><span class="block-type">Reflection</span><span class="block-min">15 min</span></header>
+  <h2>Who carries the errors?</h2>
+  <blockquote class="prompt"><p>Picture your future classes. Which pupils would be most likely to carry the errors of an AI tool you might use? What could you do in advance to find out?</p></blockquote>
+  <textarea data-save="MC-AIW-01:U5.f1" data-label="Who carries the errors?" placeholder="Your notes (saved in this browser only)" rows="5"></textarea>
+  <label class="done"><input type="checkbox" data-done="U5.f1"> Mark as done</label>
+</section>
+<section class="block block--transfer" id="U5.t1" data-block="U5.t1" data-minutes="15" data-title="Making the decision transparent to pupils">
+  <header class="block-head"><span class="block-type">In your classroom</span><span class="block-min">15 min</span></header>
+  <h2>Making the decision transparent to pupils</h2>
+  <div class="prose"><p>If you decide to use a tool, the decision itself is teaching material. Tell pupils which tool, why, what it does with their inputs, and what you check. Pupils who see a teacher weigh benefits and risks learn the evaluation competence that AI-literacy frameworks describe (<a class="cite" href="#ref-long2020" title="Long, D., &amp; Magerko, B. (2020). What is AI literacy? Competencies and design considerations. *Proceedings of CHI &#x27;20*, 1–16.">Long &amp; Magerko, 2020</a>).</p></div>
+  <label class="done"><input type="checkbox" data-done="U5.t1"> Mark as done</label>
+</section>
+<section class="block block--evidence" id="U5.e1" data-block="U5.e1" data-minutes="65" data-title="Decision memo: an AI tool for my lesson">
+  <header class="block-head"><span class="block-type">Evidence task</span><span class="block-min">65 min</span></header>
+  <h2>Decision memo: an AI tool for my lesson</h2>
+  <div class="prose"><p>Write a decision memo for a concrete lesson (subject, grade, learning goal):</p>
+<p><strong>A. Assessment grid</strong> – the six dimensions from the checklist, with tool-specific evidence.</p>
+<p><strong>B. Bias evidence</strong> – one bias-lab setting (screenshot, error rates per group) that illustrates a risk relevant to your tool, with an explanation of the mechanism.</p>
+<p><strong>C. Decision</strong> – use, adapt or reject, justified from A and B, with conditions of use and how you will inform pupils.</p></div>
+  <div class="task"><strong>Output</strong><p>One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U5_&lt;your name&gt;</code>.</p></div>
+  <div class="criteria"><strong>Criteria</strong><ul>
+<li><strong>U5.K1</strong> (C5) Shows with the bias lab how one data problem changes the error rates of one group, and explains the mechanism.</li>
+<li><strong>U5.K2</strong> (C5) The assessment grid is complete, factually correct and specific to the chosen tool.</li>
+<li><strong>U5.K3</strong> (C5) The decision follows from the assessment and names conditions or alternatives.</li>
+</ul></div>
+  <textarea class="evidence-draft" data-save="MC-AIW-01:U5.e1" data-label="Evidence task: Decision memo: an AI tool for my lesson" placeholder="Draft your evidence here (saved in this browser) – hand in the final artefact as described." rows="10"></textarea>
+  <label class="done"><input type="checkbox" data-done="U5.e1"> Mark as done</label>
+</section>
+<section class="block block--summary" id="U5.z1" data-block="U5.z1" data-minutes="10" data-title="Summary">
+  <header class="block-head"><span class="block-type">Summary</span><span class="block-min">10 min</span></header>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+<li>Bias enters through representation, measurement, labels and use – and shows up as <strong>unequal error rates</strong>.</li>
+<li>Before classroom use, assess pedagogical value, data protection, bias, reliability, transparency and human oversight.</li>
+<li>Several educational uses are <strong>high-risk</strong> under the EU AI Act; emotion recognition in schools is prohibited.</li>
+<li>A justified, transparent decision is itself an AI-literacy lesson.</li>
+</ul></div>
+  <aside class="key"><strong>Key message</strong><p>Using AI in class is a pedagogical and ethical decision – the mechanism tells you where to look for the risks.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U5.z1"> Mark as done</label>
+</section>
+    <section class="assessment" id="assessment">
+<h3>Evaluation · U5 AI in the Classroom: Bias, Reliability, Responsibility</h3>
+<p><strong>Evidence task: Decision memo: an AI tool for my lesson</strong> (65 min)</p>
+<p>Write a decision memo for a concrete lesson (subject, grade, learning goal):</p>
+<p><strong>A. Assessment grid</strong> – the six dimensions from the checklist, with tool-specific evidence.</p>
+<p><strong>B. Bias evidence</strong> – one bias-lab setting (screenshot, error rates per group) that illustrates a risk relevant to your tool, with an explanation of the mechanism.</p>
+<p><strong>C. Decision</strong> – use, adapt or reject, justified from A and B, with conditions of use and how you will inform pupils.</p>
+<p><strong>Output:</strong> One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U5_&lt;your name&gt;</code>.</p>
+<p><strong>Pass rule:</strong> All three criteria at least "meets".</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Competency</th>
+<th>Outcome</th>
+<th>Not yet</th>
+<th>Meets</th>
+<th>Exceeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>U5.K1</strong> Shows with the bias lab how one data problem changes the error rates of one group, and explains the mechanism.</td>
+<td>C5</td>
+<td>U5.LO1</td>
+<td>Bias is asserted without simulation evidence or mechanism.</td>
+<td>One documented setting with error rates per group and a correct explanation.</td>
+<td>Compares two sources of bias, or shows the trade-off of a threshold change.</td>
+</tr>
+<tr>
+<td><strong>U5.K2</strong> The assessment grid is complete, factually correct and specific to the chosen tool.</td>
+<td>C5</td>
+<td>U5.LO2</td>
+<td>Grid incomplete or generic.</td>
+<td>All six dimensions assessed with tool-specific evidence.</td>
+<td>Evidence includes the provider's own documentation and a short test of the tool.</td>
+</tr>
+<tr>
+<td><strong>U5.K3</strong> The decision follows from the assessment and names conditions or alternatives.</td>
+<td>C5</td>
+<td>U5.LO3</td>
+<td>Decision without justification, or contradicts the grid.</td>
+<td>Decision justified from the grid, with conditions of use.</td>
+<td>Includes how pupils are informed and how the decision will be reviewed.</td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section class="sources-list" id="sources">
+      <h2>Sources</h2>
+<ol class="sources">
+<li id="ref-barocas2023">Barocas, S., Hardt, M., &amp; Narayanan, A. (2023). <em>Fairness and machine learning: Limitations and opportunities</em>. MIT Press. <a href="https://fairmlbook.org">https://fairmlbook.org</a></li>
+<li id="ref-buolamwini2018">Buolamwini, J., &amp; Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. <em>Proceedings of Machine Learning Research, 81</em>, 77–91. <a href="https://proceedings.mlr.press/v81/buolamwini18a.html">https://proceedings.mlr.press/v81/buolamwini18a.html</a></li>
+<li id="ref-gdpr2016">Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation). <em>Official Journal of the European Union</em>, L 119, 1–88. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">https://eur-lex.europa.eu/eli/reg/2016/679/oj</a></li>
+<li id="ref-euaiact2024">Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). <em>Official Journal of the European Union</em>, L, 12.7.2024. <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">https://eur-lex.europa.eu/eli/reg/2024/1689/oj</a></li>
+<li id="ref-unesco2023">Miao, F., &amp; Holmes, W. (2023). <em>Guidance for generative AI in education and research</em>. UNESCO. <a href="https://doi.org/10.54675/EWZM9535">https://doi.org/10.54675/EWZM9535</a></li>
+<li id="ref-long2020">Long, D., &amp; Magerko, B. (2020). What is AI literacy? Competencies and design considerations. <em>Proceedings of CHI '20</em>, 1–16. <a href="https://doi.org/10.1145/3313831.3376727">https://doi.org/10.1145/3313831.3376727</a></li>
+</ol>
+    </section>
+
+    <nav class="pager">
+      <a class="prev" href="U4.html">← Language Models: The Next-Token Machine</a>
+      
+    </nav>
+    <footer class="page-foot">
+      <button type="button" class="portfolio-btn">Download my portfolio (Markdown)</button>
+      <p class="small">Your reflections and evidence are stored only in this browser. Download them regularly – the portfolio is what you hand in.</p>
+      <p class="small stamp">Draft · core content not yet released (no QA record) · 2026-11-30</p>
+    </footer>
+  </main>
+</div>
+<script type="application/json" id="mc-data">{"course": "MC-AIW-01", "unit": "U5", "title": "AI in the Classroom: Bias, Reliability, Responsibility", "units": [{"id": "U1", "title": "Learning from Examples", "file": "U1.html", "blocks": ["U1.h1", "U1.c1", "U1.r1", "U1.s1", "U1.c2", "U1.s2", "U1.m1", "U1.f1", "U1.t1", "U1.e1", "U1.z1"], "minutes": 360}, {"id": "U2", "title": "Learning as Optimisation", "file": "U2.html", "blocks": ["U2.h1", "U2.c1", "U2.s1", "U2.c2", "U2.s2", "U2.r1", "U2.m1", "U2.a1", "U2.f1", "U2.t1", "U2.e1", "U2.z1"], "minutes": 360}, {"id": "U3", "title": "Neural Networks: Many Simple Units", "file": "U3.html", "blocks": ["U3.h1", "U3.c1", "U3.s1", "U3.c2", "U3.s2", "U3.r1", "U3.m1", "U3.c3", "U3.f1", "U3.t1", "U3.e1", "U3.z1"], "minutes": 360}, {"id": "U4", "title": "Language Models: The Next-Token Machine", "file": "U4.html", "blocks": ["U4.h1", "U4.c1", "U4.s1", "U4.c2", "U4.s2", "U4.r1", "U4.c3", "U4.m1", "U4.f1", "U4.t1", "U4.e1", "U4.z1"], "minutes": 360}, {"id": "U5", "title": "AI in the Classroom: Bias, Reliability, Responsibility", "file": "U5.html", "blocks": ["U5.h1", "U5.c1", "U5.s1", "U5.r1", "U5.c2", "U5.r2", "U5.a1", "U5.m1", "U5.f1", "U5.t1", "U5.e1", "U5.z1"], "minutes": 360}], "blocks": [{"id": "U5.h1", "type": "hook", "title": "A tool recommends pupils for the advanced course", "minutes": 15}, {"id": "U5.c1", "type": "concept", "title": "Where bias enters a model", "minutes": 30}, {"id": "U5.s1", "type": "simulation", "title": "Bias lab: same model, different errors", "minutes": 70}, {"id": "U5.r1", "type": "resource", "title": "Gender Shades", "minutes": 30}, {"id": "U5.c2", "type": "concept", "title": "Reliability, data protection and the legal frame", "minutes": 30}, {"id": "U5.r2", "type": "resource", "title": "UNESCO guidance for generative AI in education", "minutes": 25}, {"id": "U5.a1", "type": "activity", "title": "Assess a tool with the checklist", "minutes": 40}, {"id": "U5.m1", "type": "misconception", "title": "Mathematics is neutral, so the model is neutral", "minutes": 15}, {"id": "U5.f1", "type": "reflection", "title": "Who carries the errors?", "minutes": 15}, {"id": "U5.t1", "type": "transfer", "title": "Making the decision transparent to pupils", "minutes": 15}, {"id": "U5.e1", "type": "evidence", "title": "Decision memo: an AI tool for my lesson", "minutes": 65}, {"id": "U5.z1", "type": "summary", "title": "Summary", "minutes": 10}], "saveKeys": ["MC-AIW-01:U5.f1", "MC-AIW-01:U5.e1"]}</script>
+
+<script src="assets/course.js"></script>
+</body>
+</html>

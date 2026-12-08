@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U1 · Learning from Examples – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<main class="deck" aria-live="polite">
+
+<section class="slide slide--title">
+  <p class="eyebrow">Unit 1 / 5 · 6 h</p>
+  <h1>Learning from Examples</h1>
+  <p class="lede">How AI Works: Concepts You Can See, Change and Teach</p>
+  <div class="intro"><p>How a machine turns labelled examples into a rule – and why only new examples tell you whether it works.</p></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">U1</p>
+  <h2>Learning outcomes</h2>
+  <div class="body"><ul>
+<li><strong>U1.LO1</strong> explain how a classifier derives a decision rule from labelled examples, using the k-nearest-neighbour model as an example</li>
+<li><strong>U1.LO2</strong> distinguish accuracy on training examples from accuracy on new examples and recognise overfitting in a simulation</li>
+<li><strong>U1.LO3</strong> design a short explanation of "learning from examples" for pupils that anticipates one typical misconception</li>
+</ul></div>
+</section>
+
+<section class="slide slide--hook" id="U1.h1">
+  <p class="eyebrow">U1.h1</p>
+  <h2>The assistant that learned from last year</h2>
+  <div class="body"><p>Your school tests a tool that sorts incoming short answers into "probably correct" and "check this". Nobody wrote rules for it. The provider says: <em>"It learned from 20 000 answers that teachers marked last year."</em></p>
+<p>Two questions are worth asking before anyone relies on it:</p>
+<ol>
+<li>How can a program sort answers when nobody told it the rules?</li>
+<li>How would you find out whether it sorts <strong>this year's</strong> answers well?</li>
+</ol>
+<p>This unit answers both questions with a model you can change with your own hands.</p></div>
+  <aside class="notes"><p>Nobody wrote rules for this tool – it was built from examples. How does that work, and how would we check it?</p></aside>
+</section>
+<section class="slide slide--concept" id="U1.c1">
+  <p class="eyebrow">U1.c1</p>
+  <h2>Learning from examples instead of writing rules</h2>
+  <div class="body"><ul>
+<li><strong>Rules:</strong> a person writes the decision down.</li>
+<li><strong>Learning:</strong> a person collects <strong>labelled examples</strong>; an algorithm fits a <strong>model</strong> to them.</li>
+<li>Learning = performance at a task improves with experience (<a class="cite" href="#ref-mitchell1997" title="Mitchell, T. M. (1997). *Machine learning*. McGraw-Hill.">Mitchell, 1997</a>).</li>
+<li>Vocabulary: <strong>features · label · decision boundary</strong></li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>A learned model's rule is not written by anyone – it is produced by fitting the model to labelled examples.</p></div>
+  
+</section>
+<section class="slide slide--resource" id="U1.r1">
+  <p class="eyebrow">Web resource · 40 min</p>
+  <h2>Teachable Machine: train a classifier in the browser</h2>
+  <div class="body"><strong>Why this resource</strong><p>Teachable Machine lets you collect examples for two or three classes and train an image classifier in the browser, without code (<a class="cite" href="#ref-carney2020" title="Carney, M., Webster, B., Alvarado, I., Phillips, K., Howell, N., Griffith, J., Jongejan, J., Pitaru, A., &amp; Chen, A. (2020). Teachable Machine: Approachable web-based tool for exploring machine learning classification. *CHI EA &#x27;20*, 1–8.">Carney et al., 2020</a>). You experience the whole cycle: collect labelled examples → train → test with new input.</p></div>
+  <p><a class="button" href="https://teachablemachine.withgoogle.com" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://teachablemachine.withgoogle.com</span></p>
+  <div class="task step"><strong>Your task</strong><p>Create an <em>Image project</em> with two classes of <strong>objects</strong> (e.g. "pen" and "eraser"; do not use faces of other people). Give each class 20–30 example pictures and train. Then test with objects you did <strong>not</strong> show during training: a different pen, a pen in another light, a pen held by someone else. Note in your notes: which new inputs were sorted correctly, which not – and what the training examples had in common that the failing test inputs lacked.</p></div>
+  <aside class="notes">If this does not load: <p>If the site does not load or you have no camera: take 10 photos each of two objects with your phone, sort them into two folders, and write down which features (colour, shape, background) a program could use to tell them apart. Then decide which of 4 new photos would probably be sorted wrongly and why.</p></aside>
+</section>
+<section class="slide slide--simulation" id="U1.s1">
+  <p class="eyebrow">Simulation · 60 min</p>
+  <h2>Borders from examples: k nearest neighbours</h2>
+  <div class="poe">
+    <div class="predict"><strong>Predict</strong><p>The model sorts a new point by looking at the <em>k</em> closest training examples and taking the majority label. Before you touch anything: what will the coloured border look like with k = 1 – smooth or ragged? What happens to it when you add one orange point deep inside the teal region?</p></div>
+    <div class="sim-frame step"><iframe src="simulations/knn.html?data=clusters&amp;noise=0&amp;k=1" title="Learning from examples: k nearest neighbours" loading="lazy"></iframe>
+      <a class="small" href="simulations/knn.html?data=clusters&amp;noise=0&amp;k=1" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    <div class="observe step"><strong>Observe</strong><ol>
+<li>Keep k = 1 and click a few "wrong" points into the other colour's area (choose the class with the buttons). Watch the regions.</li>
+<li>Raise k to 5, 11, 21.</li>
+<li>Switch to <em>two moons</em> and raise the label noise to 0.2. Compare <strong>training accuracy</strong> and <strong>test accuracy</strong> for k = 1 and k = 9.</li>
+</ol></div>
+    <div class="explain step"><strong>Explain</strong><p>Why does k = 1 always reach 100 % on the training examples – and why does that say little about new examples? Use the words <em>labelled example</em>, <em>neighbour</em> and <em>decision boundary</em>.</p></div>
+  </div>
+  <aside class="notes">If this does not load: <p>Draw two groups of dots on paper. For a new point, find its k closest dots and let them vote. Repeat with k = 1 and k = 9 and compare the borders you get.</p></aside>
+</section>
+<section class="slide slide--concept" id="U1.c2">
+  <p class="eyebrow">U1.c2</p>
+  <h2>Training examples, test examples and generalisation</h2>
+  <div class="body"><ul>
+<li>Train on the <strong>training set</strong> – judge on the <strong>test set</strong> (<a class="cite" href="#ref-hastie2009" title="Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). *The elements of statistical learning: Data mining, inference, and prediction* (2nd ed.). Springer.">Hastie et al., 2009</a>).</li>
+<li><strong>Generalisation</strong> = performance on new examples.</li>
+<li><strong>Overfitting:</strong> training ≫ test · <strong>Underfitting:</strong> both low.</li>
+<li>More (and cleaner) data → more flexibility before overfitting.</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>Only examples the model has not seen tell you whether it works.</p></div>
+  
+</section>
+<section class="slide slide--simulation" id="U1.s2">
+  <p class="eyebrow">Simulation · 60 min</p>
+  <h2>When a model memorises noise</h2>
+  <div class="poe">
+    <div class="predict"><strong>Predict</strong><p>The model is a curve fitted to the filled training points. Its <em>degree</em> sets how flexible it is. Sketch on paper how the curve will look at degree 1, 3 and 12 – and predict for which degree the error on the hollow <strong>test</strong> points will be smallest.</p></div>
+    <div class="sim-frame step"><iframe src="simulations/overfitting.html?degree=1&amp;n=14" title="Overfitting: when a model memorises noise" loading="lazy"></iframe>
+      <a class="small" href="simulations/overfitting.html?degree=1&amp;n=14" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    <div class="observe step"><strong>Observe</strong><p>Move the degree from 0 to 12 and watch both the curve and the lower chart (training error teal, test error orange). Then raise the number of training examples to 60 and repeat. Switch on "show the true pattern" only at the end.</p></div>
+    <div class="explain step"><strong>Explain</strong><p>Describe the shape of the two error lines in the lower chart. Why does the training error keep falling while the test error rises again? Why does more data move the best degree?</p></div>
+  </div>
+  <aside class="notes">If this does not load: <p>Plot 8 noisy points that roughly follow a wave. Draw one smooth curve and one curve that passes through every point. Then add 8 new points: which curve predicts them better?</p></aside>
+</section>
+<section class="slide slide--misconception" id="U1.m1">
+  <p class="eyebrow">U1.m1</p>
+  <h2>Perfect on the training data means it works</h2>
+  <div class="myth"><strong>Common belief</strong><p>The tool reached 100 % accuracy on the training data, so it will sort this year's answers correctly.</p></div>
+  <div class="fact step"><strong>More accurate</strong><p>Accuracy on training examples can be made perfect by memorising them (k = 1, degree 12). Only accuracy on held-out examples that resemble the real use case says how the tool will perform – and only if this year's answers resemble last year's.</p>
+<p>When you meet a claim like this in a product description, ask for the <strong>test</strong> accuracy, how the test data were chosen, and whether they resemble your learners. Confronting a belief with a case where it visibly fails is the starting point for changing it (<a class="cite" href="#ref-posner1982" title="Posner, G. J., Strike, K. A., Hewson, P. W., &amp; Gertzog, W. A. (1982). Accommodation of a scientific conception: Toward a theory of conceptual change. *Science Education, 66*(2), 211–227.">Posner et al., 1982</a>).</p></div>
+  
+</section>
+<section class="slide slide--reflection" id="U1.f1">
+  <p class="eyebrow">Reflection</p>
+  <h2>Your own learning from examples</h2>
+  <blockquote class="prompt"><p>Recall something you learned mainly from examples rather than rules (e.g. recognising a dialect, grading essays, a sport). Where did you "overfit" – and what new example showed you? What does this suggest for explaining machine learning to pupils?</p></blockquote>
+</section>
+<section class="slide slide--transfer" id="U1.t1">
+  <p class="eyebrow">In your classroom</p>
+  <h2>Learning from examples with pupils</h2>
+  <div class="body"><p>Pupils often assume that a computer always follows rules a programmer wrote. Long and Magerko list "recognising that computers learn from data" as a core AI-literacy competency (<a class="cite" href="#ref-long2020" title="Long, D., &amp; Magerko, B. (2020). What is AI literacy? Competencies and design considerations. *Proceedings of CHI &#x27;20*, 1–16.">Long &amp; Magerko, 2020</a>).</p>
+<p>A short sequence for grade 8–10 that you can adapt:</p>
+<ol>
+<li><strong>Predict:</strong> show the k-NN simulation with k = 1. Pupils predict how the border changes when one point is added.</li>
+<li><strong>Observe:</strong> add the point; then raise k.</li>
+<li><strong>Explain:</strong> pupils formulate in one sentence where the border comes from.</li>
+<li><strong>Transfer:</strong> "Why would a spam filter trained on English e-mails fail on German ones?"</li>
+</ol>
+<p>This Predict–Observe–Explain pattern makes pupils commit to a prediction before they see the result, so that the observation can contradict them (<a class="cite" href="#ref-white1992" title="White, R., &amp; Gunstone, R. (1992). *Probing understanding*. Falmer Press.">White &amp; Gunstone, 1992</a>).</p></div>
+  
+</section>
+<section class="slide slide--evidence" id="U1.e1">
+  <p class="eyebrow">Evidence task · 65 min</p>
+  <h2>Explain learning from examples – with evidence</h2>
+  <div class="body"><p>Produce three parts:</p>
+<p><strong>A. Two simulation settings (k-NN or curve fitting).</strong> Document one setting that generalises well and one that overfits: settings, a screenshot, training and test accuracy (or error).</p>
+<p><strong>B. Explanation (250–400 words) for pupils of grade 8–10:</strong> how a program can sort new cases from labelled examples, and why the test on new examples is what counts.</p>
+<p><strong>C. One misconception</strong> pupils are likely to have, and the concrete counter-example you would use.</p></div>
+  <div class="task"><strong>Output</strong><p>One PDF or Markdown file (max. 2 pages incl. screenshots) in your portfolio, file name <code>U1_&lt;your name&gt;</code>.</p></div>
+  <div class="small criteria"><ul>
+<li><strong>U1.K1</strong> (C1) Explains correctly how the model's decision for a new case follows from the labelled training examples.</li>
+<li><strong>U1.K2</strong> (C1) Uses own simulation settings to show the difference between training and test accuracy, and names overfitting correctly.</li>
+<li><strong>U1.K3</strong> (C1) The pupil explanation is correct, fits the age group and addresses one named misconception.</li>
+</ul></div>
+</section>
+<section class="slide slide--summary" id="U1.z1">
+  <p class="eyebrow">Summary</p>
+  <h2>Summary</h2>
+  <div class="body"><ul>
+<li>A learned model's rule comes from <strong>labelled examples</strong>, not from a person writing rules.</li>
+<li>In k-NN, every border is visibly produced by the training examples; k controls how much single examples count.</li>
+<li><strong>Training accuracy</strong> can be perfect by memorising; <strong>test accuracy</strong> on new examples is what counts.</li>
+<li>Overfitting = training ≫ test. More and cleaner data push the limit.</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>Learning from examples produces a rule – testing on new examples tells you whether the rule is any good.</p></div>
+</section>
+
+<section class="slide slide--sources" id="sources">
+  <h2>Sources</h2>
+  <div class="body small"><ol class="sources">
+<li id="ref-mitchell1997">Mitchell, T. M. (1997). <em>Machine learning</em>. McGraw-Hill.</li>
+<li id="ref-russell2021">Russell, S., &amp; Norvig, P. (2021). <em>Artificial intelligence: A modern approach</em> (4th ed.). Pearson.</li>
+<li id="ref-carney2020">Carney, M., Webster, B., Alvarado, I., Phillips, K., Howell, N., Griffith, J., Jongejan, J., Pitaru, A., &amp; Chen, A. (2020). Teachable Machine: Approachable web-based tool for exploring machine learning classification. <em>CHI EA '20</em>, 1–8. <a href="https://doi.org/10.1145/3334480.3382839">https://doi.org/10.1145/3334480.3382839</a></li>
+<li id="ref-hastie2009">Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The elements of statistical learning: Data mining, inference, and prediction</em> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-0-387-84858-7">https://doi.org/10.1007/978-0-387-84858-7</a></li>
+<li id="ref-goodfellow2016">Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. <a href="https://www.deeplearningbook.org">https://www.deeplearningbook.org</a></li>
+<li id="ref-posner1982">Posner, G. J., Strike, K. A., Hewson, P. W., &amp; Gertzog, W. A. (1982). Accommodation of a scientific conception: Toward a theory of conceptual change. <em>Science Education, 66</em>(2), 211–227. <a href="https://doi.org/10.1002/sce.3730660207">https://doi.org/10.1002/sce.3730660207</a></li>
+<li id="ref-long2020">Long, D., &amp; Magerko, B. (2020). What is AI literacy? Competencies and design considerations. <em>Proceedings of CHI '20</em>, 1–16. <a href="https://doi.org/10.1145/3313831.3376727">https://doi.org/10.1145/3313831.3376727</a></li>
+<li id="ref-white1992">White, R., &amp; Gunstone, R. (1992). <em>Probing understanding</em>. Falmer Press.</li>
+</ol></div>
+</section>
+
+</main>
+<footer class="deck-bar">
+  <span class="deck-stamp">Draft · core content not yet released (no QA record)</span>
+  <span class="deck-count"></span>
+  <span class="deck-progress"><span></span></span>
+</footer>
+<script src="assets/deck.js"></script>
+</body>
+</html>

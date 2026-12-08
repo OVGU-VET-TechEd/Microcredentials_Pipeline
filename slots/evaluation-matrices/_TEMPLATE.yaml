@@ -1,0 +1,13 @@
+# Evaluation matrix slot. Copy to <name>.yaml and reference it with `evaluation_matrix: {ref: slots/evaluation-matrices/<file>}`.
+# All units of a credential use the same matrix – that is what makes unit evaluations stackable.
+id: matrix-id
+title: ""
+levels:                           # ordered from lowest to highest
+  - id: not-yet
+    label: Not yet
+    descriptor: ""
+  - id: meets
+    label: Meets
+    descriptor: ""
+pass_level: meets
+aggregation_hint: ""              # e.g. "competency level = lowest level among its criteria"

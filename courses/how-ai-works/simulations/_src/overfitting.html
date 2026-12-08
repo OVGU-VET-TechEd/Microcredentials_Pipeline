@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overfitting: when a model memorises noise</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "overfitting",
+  "title": "Overfitting: when a model memorises noise",
+  "concepts": ["model complexity", "training error vs. test error", "overfitting", "underfitting", "more data"],
+  "height": 620,
+  "variables": [
+    {"name": "degree", "type": "range", "min": 0, "max": 12, "step": 1, "default": 3, "meaning": "flexibility of the curve (polynomial degree)"},
+    {"name": "n", "type": "range", "min": 6, "max": 80, "step": 1, "default": 14, "meaning": "number of training examples"},
+    {"name": "noise", "type": "range", "min": 0, "max": 0.6, "step": 0.05, "default": 0.25, "meaning": "measurement noise"},
+    {"name": "truth", "type": "checkbox", "default": 0, "meaning": "show the true pattern"},
+    {"name": "seed", "type": "range", "min": 1, "max": 99, "step": 1, "default": 4, "meaning": "random sample"}
+  ],
+  "fallback": "Plot 8 noisy points that roughly follow a wave. Draw one smooth curve and one curve that passes through every point. Then add 8 new points: which curve predicts them better?"
+}
+</script>
+<style>/*KIT-CSS*/
+.charts{flex:1;display:grid;grid-template-rows:2.2fr 1fr;gap:8px;min-height:0}
+.charts canvas{height:100%}
+</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>Fitting a curve to noisy data</h1>
+    <p class="hint">The model is a curve. A higher degree makes the curve more flexible. It is fitted to the filled points only.</p>
+    <label>Flexibility (degree) <output></output><input type="range" data-var="degree" min="0" max="12" step="1" value="3"></label>
+    <label>Training examples <output></output><input type="range" data-var="n" min="6" max="80" step="1" value="14"></label>
+    <label>Noise <output></output><input type="range" data-var="noise" min="0" max="0.6" step="0.05" value="0.25" data-digits="2"></label>
+    <label class="check"><input type="checkbox" data-var="truth"> show the true pattern (dashed)</label>
+    <label>Sample <output></output><input type="range" data-var="seed" min="1" max="99" step="1" value="4"></label>
+    <div class="readout" id="out"></div>
+  </div>
+  <div class="stage">
+    <div class="charts"><canvas id="c" aria-label="Data and fitted curve"></canvas><canvas id="e" aria-label="Error by degree"></canvas></div>
+    <div class="legend"><span><i class="dot A"></i>training example</span><span><i class="dot hollow"></i>new test example</span><span>lower chart: error on training (teal) and test (orange) examples for every degree</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+function truth(x) { return 0.75 * Math.sin(2.6 * x) + 0.25 * x; }   // x in [-1, 1]
+var train = [], test = [];
+function make() {
+  var r = rng(val('seed') * 31 + 1), n = val('n'), s = val('noise');
+  train = []; test = [];
+  for (var i = 0; i < n; i++) { var x = -1 + 2 * r(); train.push([x, truth(x) + gauss(r) * s]); }
+  for (i = 0; i < 60; i++) { x = -1 + 2 * r(); test.push([x, truth(x) + gauss(r) * s]); }
+}
+function solve(A, b) {                       // Gaussian elimination with partial pivoting
+  var n = b.length, M = A.map(function (row, i) { return row.concat([b[i]]); });
+  for (var c = 0; c < n; c++) {
+    var p = c; for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    var t = M[c]; M[c] = M[p]; M[p] = t;
+    for (r = c + 1; r < n; r++) { var f = M[r][c] / M[c][c]; for (var k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  var x = new Array(n);
+  for (r = n - 1; r >= 0; r--) { var s = M[r][n]; for (k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; }
+  return x;
+}
+function fitPoly(pts, d) {                   // least squares with a tiny ridge term for numerical stability
+  var m = d + 1, A = [], b = [];
+  for (var i = 0; i < m; i++) { A.push(new Array(m).fill(0)); b.push(0); }
+  pts.forEach(function (p) {
+    var pw = []; for (var i = 0; i < m; i++) pw.push(Math.pow(p[0], i));
+    for (i = 0; i < m; i++) { b[i] += pw[i] * p[1]; for (var j = 0; j < m; j++) A[i][j] += pw[i] * pw[j]; }
+  });
+  for (i = 0; i < m; i++) A[i][i] += 1e-7;
+  return solve(A, b);
+}
+function evalPoly(w, x) { var y = 0, p = 1; for (var i = 0; i < w.length; i++) { y += w[i] * p; p *= x; } return y; }
+function mse(w, pts) { var s = 0; pts.forEach(function (p) { var e = evalPoly(w, p[0]) - p[1]; s += e * e; }); return s / pts.length; }
+function draw() {
+  var d = val('degree'), w = fitPoly(train, d), A = css('--A'), B = css('--B');
+  var f = fit($('#c')), g = f.ctx, W = f.w, H = f.h, pad = 26;
+  function X(x) { return pad + (x + 1) / 2 * (W - 2 * pad); }
+  function Y(y) { return H / 2 - y / 2.2 * (H / 2 - pad); }
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#ecebe5'; g.beginPath(); g.moveTo(pad, Y(0)); g.lineTo(W - pad, Y(0)); g.stroke();
+  if (val('truth')) {
+    g.setLineDash([5, 5]); g.strokeStyle = '#8a9498'; g.lineWidth = 1.5; g.beginPath();
+    for (var i = 0; i <= 200; i++) { var x = -1 + i / 100; i ? g.lineTo(X(x), Y(truth(x))) : g.moveTo(X(x), Y(truth(x))); }
+    g.stroke(); g.setLineDash([]);
+  }
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  g.strokeStyle = '#1d2326'; g.lineWidth = 2.2; g.beginPath();
+  for (i = 0; i <= 400; i++) {
+    x = -1 + i / 200; var y = Math.max(-6, Math.min(6, evalPoly(w, x)));
+    i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y));
+  }
+  g.stroke(); g.restore();
+  test.forEach(function (p) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 3.6, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = B; g.lineWidth = 1.6; g.stroke(); });
+  train.forEach(function (p) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 4.2, 0, 7); g.fillStyle = A; g.fill(); });
+
+  // error by degree
+  var errs = [];
+  for (var k = 0; k <= 12; k++) { var wk = fitPoly(train, k); errs.push([mse(wk, train), mse(wk, test)]); }
+  var e = fit($('#e')), h = e.ctx, EW = e.w, EH = e.h, top = 0.6;
+  errs.forEach(function (v) { top = Math.max(top, Math.min(v[1], 3)); });
+  function EX(k) { return 40 + k / 12 * (EW - 60); }
+  function EY(v) { return EH - 22 - Math.min(v, top) / top * (EH - 34); }
+  h.clearRect(0, 0, EW, EH);
+  h.fillStyle = '#5d676c'; h.font = '11px system-ui'; h.fillText('error', 4, 14); h.fillText('degree →', EW - 60, EH - 6);
+  [[0, A], [1, B]].forEach(function (s) {
+    h.strokeStyle = s[1]; h.lineWidth = 2; h.beginPath();
+    errs.forEach(function (v, k) { k ? h.lineTo(EX(k), EY(v[s[0]])) : h.moveTo(EX(k), EY(v[s[0]])); }); h.stroke();
+  });
+  h.strokeStyle = '#1d2326'; h.setLineDash([3, 3]); h.beginPath(); h.moveTo(EX(d), 8); h.lineTo(EX(d), EH - 22); h.stroke(); h.setLineDash([]);
+  for (k = 0; k <= 12; k += 2) h.fillText(k, EX(k) - 3, EH - 6);
+  var best = 0; errs.forEach(function (v, k) { if (v[1] < errs[best][1]) best = k; });
+  var tr = mse(w, train), te = mse(w, test);
+  $('#out').innerHTML = 'Error on training examples: <b>' + tr.toFixed(3) + '</b><br>Error on new test examples: <b>' + (te > 99 ? '> 99' : te.toFixed(3)) + '</b><br>' +
+    'Lowest test error at degree <b>' + best + '</b>' +
+    (d > best + 2 && te > 1.5 * errs[best][1] ? '<br><span class="warn">Overfitting: the curve follows the noise of the training examples.</span>' :
+     d < best - 1 ? '<br><span class="warn">Underfitting: the curve is too stiff for the pattern.</span>' : '');
+}
+bind(function (n) { if (n === 'n' || n === 'noise' || n === 'seed') make(); draw(); });
+make(); draw(); onResize(draw);
+</script>
+</body>
+</html>

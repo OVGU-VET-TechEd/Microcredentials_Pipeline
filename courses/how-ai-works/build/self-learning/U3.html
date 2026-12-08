@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U3 · Neural Networks: Many Simple Units – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body class="">
+<header class="topbar">
+  <a class="home" href="index.html">How AI Works: Concepts You Can See, Change and Teach</a>
+  <div class="progress" role="progressbar" aria-label="Progress"><span class="bar"></span></div>
+  <span class="progress-label"></span>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Units">
+    <ol class="units-nav">
+<li class=""><a href="U1.html">U1 · Learning from Examples</a></li>
+<li class=""><a href="U2.html">U2 · Learning as Optimisation</a></li>
+<li class="current"><a href="U3.html">U3 · Neural Networks: Many Simple Units</a></li>
+<li class=""><a href="U4.html">U4 · Language Models: The Next-Token Machine</a></li>
+<li class=""><a href="U5.html">U5 · AI in the Classroom: Bias, Reliability, Responsibility</a></li>
+    </ol>
+    <ol class="toc"></ol>
+  </nav>
+  <main>
+    <header class="unit-head">
+      <p class="eyebrow">Unit 3 / 5 · 6 h</p>
+      <h1>Neural Networks: Many Simple Units</h1>
+      <div class="lede"><p>One artificial neuron draws one straight line. Layers of them combine lines into almost any border.</p></div>
+      <div class="unit-meta">
+        <div><h2>Learning outcomes</h2><ul>
+<li><strong>U3.LO1</strong> describe an artificial neuron as weighted sum plus bias followed by an activation function, and relate it to a straight decision boundary</li>
+<li><strong>U3.LO2</strong> explain with the XOR example why a layer of neurons can represent decisions that a single neuron cannot</li>
+<li><strong>U3.LO3</strong> describe what a trained network is and does in accurate, non-anthropomorphic language</li>
+</ul></div>
+        <div><h2>Competencies</h2><ul>
+<li><strong>C3</strong> Explain how artificial neural networks combine many simple weighted units into flexible decision functions, and describe them without attributing understanding to them.</li>
+</ul></div>
+      </div>
+    </header>
+<section class="block block--hook" id="U3.h1" data-block="U3.h1" data-minutes="15" data-title="Why is it called a &#x27;neural&#x27; network?">
+  <header class="block-head"><span class="block-type">Starting point</span><span class="block-min">15 min</span></header>
+  <h2>Why is it called a 'neural' network?</h2>
+  <div class="prose"><p>"Artificial neural networks work like the human brain" – this sentence appears in many school books and news articles. The name does come from a loose analogy with nerve cells. But the units inside a network are simple arithmetic: multiply, add, apply a fixed function (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 1</a>).</p>
+<p>In this unit you will compute one such unit by hand, find a task it cannot solve, and watch a small network solve it. At the end you should be able to say precisely what a network is – and what it is not.</p></div>
+  <label class="done"><input type="checkbox" data-done="U3.h1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U3.c1" data-block="U3.c1" data-minutes="30" data-title="One artificial neuron">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">30 min</span></header>
+  <h2>One artificial neuron</h2>
+  <div class="prose"><p>An artificial neuron takes several input numbers <em>x₁, x₂, …</em> and computes:</p>
+<ol>
+<li>a <strong>weighted sum</strong> plus a <strong>bias</strong>: <em>z = w₁·x₁ + w₂·x₂ + b</em></li>
+<li>an <strong>activation function</strong> applied to <em>z</em>, e.g.
+   - <em>step</em>: output 1 if <em>z</em> ≥ 0, else 0
+   - <em>sigmoid</em>: a smooth curve from 0 to 1
+   - <em>ReLU</em>: 0 for negative <em>z</em>, otherwise <em>z</em></li>
+</ol>
+<p>The weights <em>w</em> and the bias <em>b</em> are parameters – exactly like <em>w</em> and <em>b</em> of the line in U2 – and are found by training.</p>
+<p>With two inputs, all points where <em>z = 0</em> form a <strong>straight line</strong> in the input plane. On one side the neuron outputs (close to) 1, on the other side (close to) 0. A single neuron therefore always separates its inputs with one straight border. This is the perceptron that Rosenblatt described in 1958 (<a class="cite" href="#ref-rosenblatt1958" title="Rosenblatt, F. (1958). The perceptron: A probabilistic model for information storage and organization in the brain. *Psychological Review, 65*(6), 386–408.">Rosenblatt, 1958</a>; <a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 6</a>).</p></div>
+  <aside class="key"><strong>Key message</strong><p>One neuron computes a weighted sum and draws exactly one straight decision border.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U3.c1"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U3.s1" data-block="U3.s1" data-minutes="55" data-title="AND, OR – and the XOR problem">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">55 min</span></header>
+  <h2>AND, OR – and the XOR problem</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>For AND, only the corner (1, 1) should give 1. Which bias would you need with w₁ = w₂ = 1? For XOR, (0, 1) and (1, 0) give 1, the other two corners give 0. Can you draw one straight line on paper that separates them?</p>
+      <textarea data-save="MC-AIW-01:U3.s1:predict" data-label="AND, OR – and the XOR problem – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><ol>
+<li>Solve AND, then OR, then NAND by changing the weights and the bias. Read the formula box for one corner each time.</li>
+<li>Switch to XOR and try for a few minutes.</li>
+<li>Press <strong>try 5 000 random weight settings</strong> – for XOR and for AND.</li>
+</ol>
+      <figure class="sim"><iframe src="simulations/neuron.html?task=and&amp;w1=1&amp;w2=1&amp;bias=-0.5" title="One artificial neuron" style="height:600px" loading="lazy"></iframe>
+        <figcaption>One artificial neuron · <a href="simulations/neuron.html?task=and&amp;w1=1&amp;w2=1&amp;bias=-0.5" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U3.s1:observe" data-label="AND, OR – and the XOR problem – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>Why can one neuron reach at most 3 of 4 on XOR, whatever the weights? Connect your answer to the straight line.</p>
+      <textarea data-save="MC-AIW-01:U3.s1:explain" data-label="AND, OR – and the XOR problem – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  <div class="prose small"><p>That single-layer perceptrons cannot represent functions like XOR was shown by Minsky and Papert in 1969 – a result that slowed neural-network research for years (<a class="cite" href="#ref-minsky1969" title="Minsky, M., &amp; Papert, S. (1969). *Perceptrons: An introduction to computational geometry*. MIT Press.">Minsky &amp; Papert, 1969</a>).</p></div>
+  <details class="fallback"><summary>If this does not load</summary><p>Draw the square with corners (0,0), (0,1), (1,0), (1,1). Colour the corners for AND, OR and XOR. Try to separate the colours with one straight line each time.</p></details>
+  <label class="done"><input type="checkbox" data-done="U3.s1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U3.c2" data-block="U3.c2" data-minutes="25" data-title="Layers: combining straight borders">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">25 min</span></header>
+  <h2>Layers: combining straight borders</h2>
+  <div class="prose"><p>The way out is to connect neurons in <strong>layers</strong>. Each neuron of a <strong>hidden layer</strong> draws its own straight border. An <strong>output neuron</strong> then computes a weighted sum of the hidden neurons' outputs. In this way, several straight borders are combined – for XOR, two lines suffice: "between the two lines = 1" (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 6.1</a>).</p>
+<p>With more hidden neurons, more borders can be combined into curved or closed regions. Networks with enough hidden units can approximate a very wide range of functions (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 6.4</a>).</p>
+<p>The weights of all layers are found together by gradient descent; backpropagation computes how the loss changes with every single weight (<a class="cite" href="#ref-rumelhart1986" title="Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature, 323*, 533–536.">Rumelhart et al., 1986</a>). Large modern networks follow the same principle with many layers and billions of weights.</p></div>
+  <aside class="key"><strong>Key message</strong><p>A network gets its flexibility from combining many simple borders – not from any single clever unit.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U3.c2"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U3.s2" data-block="U3.s2" data-minutes="60" data-title="Watch a small network learn">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">60 min</span></header>
+  <h2>Watch a small network learn</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>The network starts with 1 hidden neuron on the XOR data. After training, what share of the points will it classify correctly? How many hidden neurons will it need – and how many for the circle data?</p>
+      <textarea data-save="MC-AIW-01:U3.s2:predict" data-label="Watch a small network learn – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><ol>
+<li>Train with 1 hidden neuron; note the result.</li>
+<li>Set 2 hidden neurons, press <strong>new start</strong>, train. Repeat with a few different start values.</li>
+<li>Switch to <em>circle in a ring</em> and find the smallest number of hidden neurons that reaches &gt; 95 %. Keep "show each hidden neuron's line" on.</li>
+</ol>
+      <figure class="sim"><iframe src="simulations/tiny-network.html?data=xor&amp;hidden=1" title="A tiny neural network learns" style="height:640px" loading="lazy"></iframe>
+        <figcaption>A tiny neural network learns · <a href="simulations/tiny-network.html?data=xor&amp;hidden=1" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U3.s2:observe" data-label="Watch a small network learn – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>How do the dashed lines (one per hidden neuron) explain the shape of the coloured region? Why does the same network sometimes fail with an unlucky start?</p>
+      <textarea data-save="MC-AIW-01:U3.s2:explain" data-label="Watch a small network learn – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  
+  <details class="fallback"><summary>If this does not load</summary><p>Use the neuron sketch from before: draw two or three straight lines on the XOR square and combine them with a rule (e.g. "between the two lines = 1"). That combination is what the hidden layer does.</p></details>
+  <label class="done"><input type="checkbox" data-done="U3.s2"> Mark as done</label>
+</section>
+<section class="block block--resource" id="U3.r1" data-block="U3.r1" data-minutes="40" data-title="TensorFlow Playground">
+  <header class="block-head"><span class="block-type">Web resource</span><span class="block-min">40 min</span></header>
+  <h2>TensorFlow Playground</h2>
+  <div class="prose"><h3>Why this resource</h3><p>A browser tool in which you design a small network – layers, neurons, activation, learning rate – and watch it train on 2D data sets (<a class="cite" href="#ref-smilkov2017" title="Smilkov, D., Carter, S., Sculley, D., Viégas, F. B., &amp; Wattenberg, M. (2017). *Direct-manipulation visualization of deep networks* (arXiv:1708.03788). arXiv.">Smilkov et al., 2017</a>). It extends the simulation above to several hidden layers.</p></div>
+  <p><a class="button" href="https://playground.tensorflow.org" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://playground.tensorflow.org</span></p>
+  <div class="task"><strong>Your task</strong><p>Choose the <em>spiral</em> data set. Start with one hidden layer of 2 neurons and train. Add neurons and layers step by step until the network separates the spiral. Hover over single neurons to see their borders. Note your smallest working architecture and what happens with a very large learning rate.</p></div>
+  <textarea data-save="MC-AIW-01:U3.r1" data-label="TensorFlow Playground" placeholder="Your notes" rows="3"></textarea>
+  <details class="fallback"><summary>If this does not load</summary><p>Repeat the circle experiment in the small-network simulation with noise 0.4 and describe how many hidden neurons are needed and how the region changes.</p></details>
+  <label class="done"><input type="checkbox" data-done="U3.r1"> Mark as done</label>
+</section>
+<section class="block block--misconception" id="U3.m1" data-block="U3.m1" data-minutes="15" data-title="A neural network works like a brain">
+  <header class="block-head"><span class="block-type">Misconception</span><span class="block-min">15 min</span></header>
+  <h2>A neural network works like a brain</h2>
+  <div class="myth-fact">
+    <div class="myth"><strong>Common belief</strong><p>Artificial neural networks work like the human brain; that is why they can understand things.</p></div>
+    <div class="fact"><strong>More accurate</strong><p>Artificial neurons are inspired by a very simplified picture of nerve cells, but they are arithmetic units whose weights are set by an optimisation procedure. Similarity of the name is not similarity of the mechanism (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 1</a>).</p>
+<p>For pupils, a good formulation is: <em>"A neural network is a large calculation with many adjustable numbers. Training sets the numbers so that the outputs fit the examples."</em></p></div>
+  </div>
+  
+  <label class="done"><input type="checkbox" data-done="U3.m1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U3.c3" data-block="U3.c3" data-minutes="20" data-title="Saying it precisely">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">20 min</span></header>
+  <h2>Saying it precisely</h2>
+  <div class="prose"><p>How we describe a system shapes what people expect of it. Descriptions that attribute understanding or intention to a model – "the network knows that this is a cat", "the AI thinks", "it wants to help" – invite trust that the mechanism does not justify (<a class="cite" href="#ref-bender2021" title="Bender, E. M., Gebru, T., McMillan-Major, A., &amp; Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? *Proceedings of FAccT &#x27;21*, 610–623.">Bender et al., 2021</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Anthropomorphic</th>
+<th>Precise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The network knows it is a cat.</td>
+<td>The network outputs a high value for the class "cat" for this image.</td>
+</tr>
+<tr>
+<td>The AI learned what a tumour is.</td>
+<td>The model's parameters were fitted to labelled scans; it outputs "tumour" for inputs similar to those examples.</td>
+</tr>
+<tr>
+<td>The network decided to reject the application.</td>
+<td>The output fell below the threshold set for acceptance.</td>
+</tr>
+</tbody>
+</table>
+<p>Precise language is not pedantry: it tells the listener where the output comes from and therefore where it can fail.</p></div>
+  <aside class="key"><strong>Key message</strong><p>Describe what is computed from what – not what the system supposedly knows or wants.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U3.c3"> Mark as done</label>
+</section>
+<section class="block block--reflection" id="U3.f1" data-block="U3.f1" data-minutes="15" data-title="Your own wording">
+  <header class="block-head"><span class="block-type">Reflection</span><span class="block-min">15 min</span></header>
+  <h2>Your own wording</h2>
+  <blockquote class="prompt"><p>Find one sentence about AI in a recent news article, textbook or advert that sounds as if the system understands or wants something. Rewrite it precisely. What changes for a reader?</p></blockquote>
+  <textarea data-save="MC-AIW-01:U3.f1" data-label="Your own wording" placeholder="Your notes (saved in this browser only)" rows="5"></textarea>
+  <label class="done"><input type="checkbox" data-done="U3.f1"> Mark as done</label>
+</section>
+<section class="block block--transfer" id="U3.t1" data-block="U3.t1" data-minutes="20" data-title="The XOR lesson">
+  <header class="block-head"><span class="block-type">In your classroom</span><span class="block-min">20 min</span></header>
+  <h2>The XOR lesson</h2>
+  <div class="prose"><p>The XOR problem works well as an unplugged lesson in maths, computer science or physics (grade 9 upwards):</p>
+<ol>
+<li>Pupils play "neuron": with a ruler they separate the corners of a square for AND and OR.</li>
+<li>XOR: no single ruler position works – pupils articulate why.</li>
+<li>Two rulers and a combining rule solve it: this is a hidden layer.</li>
+<li>Only then show the simulation, which does the same with numbers.</li>
+</ol>
+<p>This order – doing the mechanism by hand before seeing it automated – prevents the impression that something mysterious happens inside the computer.</p></div>
+  <label class="done"><input type="checkbox" data-done="U3.t1"> Mark as done</label>
+</section>
+<section class="block block--evidence" id="U3.e1" data-block="U3.e1" data-minutes="55" data-title="Explainer: from one neuron to a network">
+  <header class="block-head"><span class="block-type">Evidence task</span><span class="block-min">55 min</span></header>
+  <h2>Explainer: from one neuron to a network</h2>
+  <div class="prose"><p>Produce an explainer (text with annotated screenshots, or a short slide sequence) with three parts:</p>
+<p><strong>A. One neuron</strong> – your weights and bias for AND or OR, with the computation of <em>z</em> and the output for one corner.</p>
+<p><strong>B. XOR</strong> – evidence that one neuron cannot reach 4 of 4 and that a network with a hidden layer can; explanation with the dashed border lines.</p>
+<p><strong>C. Precise language</strong> – a final paragraph that describes what the trained network is, without anthropomorphic claims.</p></div>
+  <div class="task"><strong>Output</strong><p>PDF or Markdown (max. 2 pages) or 4–6 slides in your portfolio, file name <code>U3_&lt;your name&gt;</code>.</p></div>
+  <div class="criteria"><strong>Criteria</strong><ul>
+<li><strong>U3.K1</strong> (C3) Explains the computation of one neuron with own numbers from the simulation.</li>
+<li><strong>U3.K2</strong> (C3) Shows with simulation evidence that one neuron fails on XOR and a hidden layer succeeds, and explains why.</li>
+<li><strong>U3.K3</strong> (C3) The text describes the network mechanistically (parameters, computation, training) without anthropomorphic claims.</li>
+</ul></div>
+  <textarea class="evidence-draft" data-save="MC-AIW-01:U3.e1" data-label="Evidence task: Explainer: from one neuron to a network" placeholder="Draft your evidence here (saved in this browser) – hand in the final artefact as described." rows="10"></textarea>
+  <label class="done"><input type="checkbox" data-done="U3.e1"> Mark as done</label>
+</section>
+<section class="block block--summary" id="U3.z1" data-block="U3.z1" data-minutes="10" data-title="Summary">
+  <header class="block-head"><span class="block-type">Summary</span><span class="block-min">10 min</span></header>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+<li>One artificial neuron: weighted sum + bias → activation → <strong>one straight border</strong>.</li>
+<li>XOR cannot be separated by one straight line → one neuron fails (<a class="cite" href="#ref-minsky1969" title="Minsky, M., &amp; Papert, S. (1969). *Perceptrons: An introduction to computational geometry*. MIT Press.">Minsky &amp; Papert, 1969</a>).</li>
+<li>A hidden layer combines several borders; more neurons → more complex regions.</li>
+<li>Precise language: describe computation and training, not knowing or wanting.</li>
+</ul></div>
+  <aside class="key"><strong>Key message</strong><p>Neural networks are many simple, trained calculations combined – their flexibility comes from the combination.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U3.z1"> Mark as done</label>
+</section>
+    <section class="assessment" id="assessment">
+<h3>Evaluation · U3 Neural Networks: Many Simple Units</h3>
+<p><strong>Evidence task: Explainer: from one neuron to a network</strong> (55 min)</p>
+<p>Produce an explainer (text with annotated screenshots, or a short slide sequence) with three parts:</p>
+<p><strong>A. One neuron</strong> – your weights and bias for AND or OR, with the computation of <em>z</em> and the output for one corner.</p>
+<p><strong>B. XOR</strong> – evidence that one neuron cannot reach 4 of 4 and that a network with a hidden layer can; explanation with the dashed border lines.</p>
+<p><strong>C. Precise language</strong> – a final paragraph that describes what the trained network is, without anthropomorphic claims.</p>
+<p><strong>Output:</strong> PDF or Markdown (max. 2 pages) or 4–6 slides in your portfolio, file name <code>U3_&lt;your name&gt;</code>.</p>
+<p><strong>Pass rule:</strong> All three criteria at least "meets".</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Competency</th>
+<th>Outcome</th>
+<th>Not yet</th>
+<th>Meets</th>
+<th>Exceeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>U3.K1</strong> Explains the computation of one neuron with own numbers from the simulation.</td>
+<td>C3</td>
+<td>U3.LO1</td>
+<td>Computation missing or wrong.</td>
+<td>Computes z and the output for at least one input and links weights and bias to the line.</td>
+<td>Explains how changing each weight tilts or moves the line.</td>
+</tr>
+<tr>
+<td><strong>U3.K2</strong> Shows with simulation evidence that one neuron fails on XOR and a hidden layer succeeds, and explains why.</td>
+<td>C3</td>
+<td>U3.LO2</td>
+<td>Evidence missing or explanation wrong.</td>
+<td>Both results documented; explanation refers to combining several lines.</td>
+<td>Also shows the minimum number of hidden neurons for another data set and explains it.</td>
+</tr>
+<tr>
+<td><strong>U3.K3</strong> The text describes the network mechanistically (parameters, computation, training) without anthropomorphic claims.</td>
+<td>C3</td>
+<td>U3.LO3</td>
+<td>Contains claims that the network understands, knows or wants something.</td>
+<td>Precise wording throughout.</td>
+<td>Rewrites two anthropomorphic statements from real sources into precise ones.</td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section class="sources-list" id="sources">
+      <h2>Sources</h2>
+<ol class="sources">
+<li id="ref-goodfellow2016">Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. <a href="https://www.deeplearningbook.org">https://www.deeplearningbook.org</a></li>
+<li id="ref-rosenblatt1958">Rosenblatt, F. (1958). The perceptron: A probabilistic model for information storage and organization in the brain. <em>Psychological Review, 65</em>(6), 386–408. <a href="https://doi.org/10.1037/h0042519">https://doi.org/10.1037/h0042519</a></li>
+<li id="ref-minsky1969">Minsky, M., &amp; Papert, S. (1969). <em>Perceptrons: An introduction to computational geometry</em>. MIT Press.</li>
+<li id="ref-rumelhart1986">Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature, 323</em>, 533–536. <a href="https://doi.org/10.1038/323533a0">https://doi.org/10.1038/323533a0</a></li>
+<li id="ref-smilkov2017">Smilkov, D., Carter, S., Sculley, D., Viégas, F. B., &amp; Wattenberg, M. (2017). <em>Direct-manipulation visualization of deep networks</em> (arXiv:1708.03788). arXiv. <a href="https://arxiv.org/abs/1708.03788">https://arxiv.org/abs/1708.03788</a></li>
+<li id="ref-bender2021">Bender, E. M., Gebru, T., McMillan-Major, A., &amp; Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? <em>Proceedings of FAccT '21</em>, 610–623. <a href="https://doi.org/10.1145/3442188.3445922">https://doi.org/10.1145/3442188.3445922</a></li>
+</ol>
+    </section>
+
+    <nav class="pager">
+      <a class="prev" href="U2.html">← Learning as Optimisation</a>
+      <a class="next" href="U4.html">Language Models: The Next-Token Machine →</a>
+    </nav>
+    <footer class="page-foot">
+      <button type="button" class="portfolio-btn">Download my portfolio (Markdown)</button>
+      <p class="small">Your reflections and evidence are stored only in this browser. Download them regularly – the portfolio is what you hand in.</p>
+      <p class="small stamp">Draft · core content not yet released (no QA record) · 2026-11-30</p>
+    </footer>
+  </main>
+</div>
+<script type="application/json" id="mc-data">{"course": "MC-AIW-01", "unit": "U3", "title": "Neural Networks: Many Simple Units", "units": [{"id": "U1", "title": "Learning from Examples", "file": "U1.html", "blocks": ["U1.h1", "U1.c1", "U1.r1", "U1.s1", "U1.c2", "U1.s2", "U1.m1", "U1.f1", "U1.t1", "U1.e1", "U1.z1"], "minutes": 360}, {"id": "U2", "title": "Learning as Optimisation", "file": "U2.html", "blocks": ["U2.h1", "U2.c1", "U2.s1", "U2.c2", "U2.s2", "U2.r1", "U2.m1", "U2.a1", "U2.f1", "U2.t1", "U2.e1", "U2.z1"], "minutes": 360}, {"id": "U3", "title": "Neural Networks: Many Simple Units", "file": "U3.html", "blocks": ["U3.h1", "U3.c1", "U3.s1", "U3.c2", "U3.s2", "U3.r1", "U3.m1", "U3.c3", "U3.f1", "U3.t1", "U3.e1", "U3.z1"], "minutes": 360}, {"id": "U4", "title": "Language Models: The Next-Token Machine", "file": "U4.html", "blocks": ["U4.h1", "U4.c1", "U4.s1", "U4.c2", "U4.s2", "U4.r1", "U4.c3", "U4.m1", "U4.f1", "U4.t1", "U4.e1", "U4.z1"], "minutes": 360}, {"id": "U5", "title": "AI in the Classroom: Bias, Reliability, Responsibility", "file": "U5.html", "blocks": ["U5.h1", "U5.c1", "U5.s1", "U5.r1", "U5.c2", "U5.r2", "U5.a1", "U5.m1", "U5.f1", "U5.t1", "U5.e1", "U5.z1"], "minutes": 360}], "blocks": [{"id": "U3.h1", "type": "hook", "title": "Why is it called a 'neural' network?", "minutes": 15}, {"id": "U3.c1", "type": "concept", "title": "One artificial neuron", "minutes": 30}, {"id": "U3.s1", "type": "simulation", "title": "AND, OR – and the XOR problem", "minutes": 55}, {"id": "U3.c2", "type": "concept", "title": "Layers: combining straight borders", "minutes": 25}, {"id": "U3.s2", "type": "simulation", "title": "Watch a small network learn", "minutes": 60}, {"id": "U3.r1", "type": "resource", "title": "TensorFlow Playground", "minutes": 40}, {"id": "U3.m1", "type": "misconception", "title": "A neural network works like a brain", "minutes": 15}, {"id": "U3.c3", "type": "concept", "title": "Saying it precisely", "minutes": 20}, {"id": "U3.f1", "type": "reflection", "title": "Your own wording", "minutes": 15}, {"id": "U3.t1", "type": "transfer", "title": "The XOR lesson", "minutes": 20}, {"id": "U3.e1", "type": "evidence", "title": "Explainer: from one neuron to a network", "minutes": 55}, {"id": "U3.z1", "type": "summary", "title": "Summary", "minutes": 10}], "saveKeys": ["MC-AIW-01:U3.f1", "MC-AIW-01:U3.e1"]}</script>
+
+<script src="assets/course.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+# Deutsche UI-Texte. Nicht übersetzte Schlüssel fallen auf en.yaml zurück.
+narrator: Deutsch Female
+overview: Kursüberblick
+units: Einheiten
+unit: Einheit
+hours: Stunden
+minutes: Min.
+workload: Arbeitsaufwand
+audience: Zielgruppe
+learning-outcomes: Lernergebnisse
+competencies: Kompetenzen
+competency: Kompetenz
+outcome: Lernergebnis
+sources: Quellen
+start: Start
+next: Weiter
+previous: Zurück
+progress: Fortschritt
+done: erledigt
+mark-done: Als erledigt markieren
+predict: Vorhersagen
+observe: Beobachten
+explain: Erklären
+try-it: Ausprobieren
+fallback: Falls dies nicht lädt
+open-fullscreen: In neuem Tab öffnen
+open-resource: Webseite öffnen
+purpose: Wozu diese Ressource
+task: Ihre Aufgabe
+show: Zeigen
+say: Sagen
+myth: Verbreitete Annahme
+fact: Genauer
+why: Warum das wichtig ist
+key: Kernaussage
+example: Beispiel
+activity: Aktivität
+output: Ergebnis
+reflection: Reflexion
+your-notes: Ihre Notizen (nur in diesem Browser gespeichert)
+in-your-classroom: In Ihrem Unterricht
+summary: Zusammenfassung
+presenter-notes: Notizen für Vortragende
+simulation: Simulation
+resource: Web-Ressource
+demo: Live-Demo
+evidence: Nachweisaufgabe
+evaluation: Bewertung
+assessment: Prüfung
+pass-rule: Bestehensregel
+criterion: Kriterium
+criteria: Kriterien
+download-portfolio: Mein Portfolio herunterladen (Markdown)
+portfolio-hint: Ihre Reflexionen und Nachweise werden nur in diesem Browser gespeichert. Laden Sie sie regelmäßig herunter – das Portfolio ist Ihre Abgabe.
+saved-locally: lokal gespeichert
+stacked-evaluation: Gesamtbewertung (gestapelt)
+stacking-rule: Regel
+aggregation: Zusammenführung
+unit-records: Einzelnachweise
+competency-unit-matrix: Matrix Kompetenz × Einheit
+synthesis: Syntheseaufgabe
+record-sheet: Bewertungsbogen
+level-achieved: Erreichte Stufe
+date: Datum
+assessor: Prüfer:in
+competency-profile: Kompetenzprofil
+resulting-level: Resultierende Stufe
+decision: Entscheidung
+awarded: Micro-Credential vergeben
+not-yet-awarded: Noch nicht vergeben
+descriptor: Beschreibung des Micro-Credentials
+descriptor-intro: Informationselemente nach dem europäischen Ansatz für Micro-Credentials (Empfehlung des Rates vom 16. Juni 2022). Jede Einheit ist zusätzlich als eigenständiger Teil beschrieben, damit sie einzeln anerkannt und gestapelt werden kann.
+mandatory-elements: Pflichtelemente
+optional-elements: Optionale Elemente
+element: Element
+value: Wert
+units-standalone: Einheiten (jeweils einzeln bewert- und nachweisbar)
+framework-ref: Referenz im Kompetenzrahmen
+time: Zeit
+of: von
+type-hook: Ausgangspunkt
+type-concept: Konzept
+type-misconception: Fehlvorstellung
+your-prediction: Ihre Vorhersage
+your-observation: Was Sie beobachtet haben
+your-explanation: Ihre Erklärung
+your-answer: Ihre Notizen
+evidence-draft: Entwerfen Sie hier Ihren Nachweis (im Browser gespeichert) – reichen Sie das fertige Produkt wie beschrieben ein.
+course-start: Mit Einheit 1 beginnen
+how-evaluated: So wird dieses Micro-Credential bewertet
+about: Über dieses Micro-Credential
+continue: Weiter

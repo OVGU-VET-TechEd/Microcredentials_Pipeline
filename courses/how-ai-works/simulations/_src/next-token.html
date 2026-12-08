@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny language model: next-token prediction</title>
+<script type="application/json" id="sim-meta">
+{
+  "id": "next-token",
+  "title": "A tiny language model: next-token prediction",
+  "concepts": ["tokens", "training text", "next-token probabilities", "context length", "temperature", "fluent but false (hallucination)"],
+  "height": 680,
+  "variables": [
+    {"name": "context", "type": "range", "min": 1, "max": 3, "step": 1, "default": 1, "meaning": "how many previous tokens the model looks at"},
+    {"name": "T", "type": "range", "min": 0.1, "max": 3, "step": 0.1, "default": 1, "meaning": "temperature"},
+    {"name": "corpus", "type": "select", "options": ["space", "school", "own"], "default": "space", "meaning": "training text"},
+    {"name": "seed", "type": "range", "min": 1, "max": 99, "step": 1, "default": 11, "meaning": "random draws"}
+  ],
+  "fallback": "Write 8 short true sentences on a sheet. Cut them into words. Start with 'the' and always pick a word that followed the current word somewhere in your sentences. Check each new sentence: is it in your list? Is it true?"
+}
+</script>
+<style>/*KIT-CSS*/
+.sim{grid-template-columns:minmax(240px,320px) minmax(0,1fr)}
+textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:6px;resize:vertical}
+.gen{font:16px/1.5 Georgia,serif;background:var(--soft);border-radius:8px;padding:10px 12px;min-height:3em}
+.gen .tok{border-bottom:2px solid var(--A)}
+.sent{display:flex;gap:8px;align-items:baseline;font:15px/1.4 Georgia,serif;padding:5px 0;border-bottom:1px solid #eee}
+.badge{font:600 11px system-ui;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.badge.copy{background:var(--A-soft);color:var(--A)}
+.badge.new{background:var(--B-soft);color:var(--B)}
+#list{overflow-y:auto;flex:1;min-height:140px}
+.stage canvas{flex:0 0 190px}
+</style>
+</head>
+<body>
+<div class="sim">
+  <div class="controls">
+    <h1>Next-token machine</h1>
+    <p class="hint">The model counts which token followed which in its training text. To write, it repeatedly draws the next token from those counts. Nothing else.</p>
+    <label>Training text <select data-var="corpus"><option value="space" selected>space facts</option><option value="school">school facts</option><option value="own">my own text (edit below)</option></select></label>
+    <textarea id="text" rows="7" aria-label="Training text"></textarea>
+    <label>Context length (tokens) <output></output><input type="range" data-var="context" min="1" max="3" step="1" value="1"></label>
+    <label>Temperature <output></output><input type="range" data-var="T" min="0.1" max="3" step="0.1" value="1" data-digits="1"></label>
+    <label>Random draws <output></output><input type="range" data-var="seed" min="1" max="99" step="1" value="11"></label>
+    <label>Start with <input id="start" value="the" style="grid-column:1/-1;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px"></label>
+    <div class="row"><button class="primary" id="next">next token</button><button id="sentence">whole sentence</button><button id="ten">10 sentences</button><button id="clear">clear</button></div>
+  </div>
+  <div class="stage">
+    <div class="gen" id="gen" aria-live="polite"></div>
+    <canvas id="c" aria-label="Probabilities of the next token"></canvas>
+    <div class="readout" id="out"></div>
+    <div id="list"></div>
+    <div class="legend"><span><span class="badge copy">copied</span> sentence appears in the training text</span><span><span class="badge new">new</span> fluent recombination – not in the training text: is it true?</span></div>
+  </div>
+</div>
+<script>/*KIT-JS*/</script>
+<script>
+var CORPORA = {
+  space: 'The moon orbits the earth. The earth orbits the sun. The sun is a star. Mars is a red planet. Mars has two moons. Jupiter is the largest planet. Venus is the hottest planet. The earth has one moon. Saturn has many moons. The sun is very hot. Jupiter has many moons. Mercury orbits close to the sun.',
+  school: 'Water boils at 100 degrees. Water freezes at 0 degrees. Plants need light and water. The heart pumps blood. Bees make honey. Ice is frozen water. Plants make sugar from light. The lungs take in air. The heart has four chambers. Bees need flowers.',
+  own: 'Write your own sentences here. Each sentence ends with a full stop.'
+};
+var model = {}, sentences = [], tokens = [], gen = [], made = [], r;
+function tokenize(t) { return (t.toLowerCase().match(/[a-zäöüß0-9]+|[.,!?]/g) || []); }
+function train() {
+  var text = $('#text').value, n = val('context');
+  tokens = tokenize(text); model = {};
+  sentences = text.toLowerCase().split(/[.!?]/).map(function (s) { return tokenize(s).join(' '); }).filter(Boolean);
+  var seq = ['<s>'].concat(tokens.reduce(function (a, t) { a.push(t); if (t === '.') a.push('<s>'); return a; }, []));
+  for (var i = 1; i < seq.length; i++) {
+    var ctx = seq.slice(Math.max(0, i - n), i).join(' ');
+    (model[ctx] = model[ctx] || {});
+    model[ctx][seq[i]] = (model[ctx][seq[i]] || 0) + 1;
+  }
+}
+function contextOf(list) {
+  var n = val('context'), seq = ['<s>'].concat(list);
+  for (var k = n; k >= 1; k--) { var c = seq.slice(Math.max(0, seq.length - k)).join(' '); if (model[c]) return c; }   // back off to shorter contexts
+  return null;
+}
+function dist(list) {
+  var c = contextOf(list); if (!c) return { ctx: null, items: [] };
+  var T = val('T'), counts = model[c], ks = Object.keys(counts);
+  var w = ks.map(function (k) { return Math.pow(counts[k], 1 / T); }), Z = w.reduce(function (a, b) { return a + b; }, 0);
+  return { ctx: c, items: ks.map(function (k, i) { return { tok: k, count: counts[k], p: w[i] / Z }; }).sort(function (a, b) { return b.p - a.p; }) };
+}
+function nextTok() {
+  if (!gen.length || gen[gen.length - 1] === '.') gen = tokenize($('#start').value);
+  var d = dist(gen); if (!d.items.length) { gen.push('.'); return; }
+  var u = r(), acc = 0, pick = d.items[d.items.length - 1].tok;
+  for (var i = 0; i < d.items.length; i++) { acc += d.items[i].p; if (u < acc) { pick = d.items[i].tok; break; } }
+  gen.push(pick);
+  if (pick === '.' || gen.length > 30) finish();
+}
+function finish() {
+  if (gen[gen.length - 1] !== '.') gen.push('.');
+  var s = gen.filter(function (t) { return t !== '.'; }).join(' ');
+  made.unshift({ s: s, copy: sentences.indexOf(s) >= 0 });
+}
+function sentence() { if (!gen.length || gen[gen.length - 1] === '.') gen = tokenize($('#start').value); var k = 0; while (gen[gen.length - 1] !== '.' && k++ < 40) nextTok(); }
+function draw() {
+  var g$ = $('#gen'); g$.innerHTML = '';
+  gen.forEach(function (t, i) { var s = document.createElement('span'); s.textContent = (i && t !== '.' ? ' ' : '') + t; if (i === gen.length - 1) s.className = 'tok'; g$.appendChild(s); });
+  if (!gen.length) g$.textContent = 'Press "next token".';
+  var d = dist(gen.length && gen[gen.length - 1] !== '.' ? gen : tokenize($('#start').value));
+  var f = fit($('#c')), g = f.ctx, W = f.w, H = f.h, items = d.items.slice(0, 8), A = css('--A');
+  g.clearRect(0, 0, W, H); g.font = '12px system-ui'; g.fillStyle = '#5d676c';
+  g.fillText(d.ctx ? 'after "' + d.ctx.replace('<s>', '[start]') + '" the training text continued with:' : 'this context never occurs in the training text', 8, 15);
+  items.forEach(function (it, i) {
+    var y = 26 + i * 20, bw = (W - 170) * it.p;
+    g.fillStyle = '#1d2326'; g.fillText(it.tok === '.' ? '. (end)' : it.tok, 8, y + 12);
+    g.fillStyle = A; g.globalAlpha = .85; g.fillRect(90, y + 2, Math.max(1, bw), 13); g.globalAlpha = 1;
+    g.fillStyle = '#5d676c'; g.fillText((it.p * 100).toFixed(0) + ' %  (' + it.count + '×)', 96 + bw, y + 12);
+  });
+  var L = $('#list'); L.innerHTML = '';
+  made.slice(0, 30).forEach(function (m) {
+    var row = document.createElement('div'); row.className = 'sent';
+    row.innerHTML = '<span class="badge ' + (m.copy ? 'copy">copied' : 'new">new') + '</span><span></span>';
+    row.lastChild.textContent = m.s.charAt(0).toUpperCase() + m.s.slice(1) + '.'; L.appendChild(row);
+  });
+  var nNew = made.filter(function (m) { return !m.copy; }).length;
+  $('#out').innerHTML = 'Training text: <b>' + tokens.length + '</b> tokens, <b>' + sentences.length + '</b> sentences · known contexts: <b>' + Object.keys(model).length + '</b>' +
+    (made.length ? '<br>Generated sentences: <b>' + made.length + '</b>, of which <b>' + nNew + '</b> are new recombinations.' : '');
+}
+function reset() { r = rng(val('seed') * 977 + 3); gen = []; made = []; train(); draw(); }
+$('#next').onclick = function () { nextTok(); draw(); };
+$('#sentence').onclick = function () { sentence(); draw(); };
+$('#ten').onclick = function () { for (var k = 0; k < 10; k++) { gen = []; sentence(); } draw(); };
+$('#clear').onclick = function () { gen = []; made = []; draw(); };
+$('#text').addEventListener('input', function () { train(); gen = []; draw(); });
+$('#start').addEventListener('input', function () { gen = []; draw(); });
+bind(function (n) {
+  if (n === 'corpus') { $('#text').value = CORPORA[val('corpus')]; return reset(); }
+  if (n === 'context') { train(); gen = []; return draw(); }
+  if (n === 'seed') return reset();
+  draw();
+});
+$('#text').value = CORPORA[val('corpus')];
+reset(); onResize(draw);
+</script>
+</body>
+</html>

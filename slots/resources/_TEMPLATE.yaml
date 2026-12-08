@@ -1,0 +1,12 @@
+# Vetted external resources. A course copies an entry into a `::: resource` block.
+resources:
+  - id: resource-id
+    title: ""
+    url: https://
+    accessed: 2026-01-01          # date the link and content were last checked
+    concepts: []
+    audience: ""                  # level / prerequisites
+    purpose: ""                   # what the page makes visible
+    task_idea: ""
+    fallback: ""                  # what to do when it is down
+    data_protection: ""           # account needed? tracking? uploads?

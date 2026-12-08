@@ -1,0 +1,8 @@
+# Source register of the course. Every claim in core/*.md cites an id: [@id] or [@id, p. 12].
+# status (evidence label): peer-reviewed | official | textbook | grey | tool   – used by reviewers in QG4.
+sources:
+  - id: source-id
+    short: Author, 2026
+    citation: "Author, A. (2026). *Title*. Publisher."
+    url: https://example.org
+    status: textbook

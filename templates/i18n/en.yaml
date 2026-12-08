@@ -1,0 +1,93 @@
+# UI strings for all formats. Templates use them as %%T-KEY%% (key in upper case).
+# Add a language: copy this file to <code>.yaml and translate the values; set `language: <code>` in microcredential.yaml.
+narrator: US English Female
+overview: Course overview
+units: Units
+unit: Unit
+hours: Hours
+minutes: min
+workload: Workload
+audience: Target group
+learning-outcomes: Learning outcomes
+competencies: Competencies
+competency: Competency
+outcome: Outcome
+sources: Sources
+start: Start
+next: Next
+previous: Previous
+progress: Progress
+done: done
+mark-done: Mark as done
+predict: Predict
+observe: Observe
+explain: Explain
+try-it: Try it
+fallback: If this does not load
+open-fullscreen: Open in a new tab
+open-resource: Open the website
+purpose: Why this resource
+task: Your task
+show: Show
+say: Say
+myth: Common belief
+fact: More accurate
+why: Why it matters
+key: Key message
+example: Example
+activity: Activity
+output: Output
+reflection: Reflection
+your-notes: Your notes (saved in this browser only)
+in-your-classroom: In your classroom
+summary: Summary
+presenter-notes: Presenter notes
+simulation: Simulation
+resource: Web resource
+demo: Live demo
+evidence: Evidence task
+evaluation: Evaluation
+assessment: Assessment
+pass-rule: Pass rule
+criterion: Criterion
+criteria: Criteria
+download-portfolio: Download my portfolio (Markdown)
+portfolio-hint: Your reflections and evidence are stored only in this browser. Download them regularly – the portfolio is what you hand in.
+saved-locally: saved locally
+stacked-evaluation: Stacked evaluation
+stacking-rule: Rule
+aggregation: Aggregation
+unit-records: Unit records
+competency-unit-matrix: Competency × unit matrix
+synthesis: Synthesis task
+record-sheet: Record sheet
+level-achieved: Level achieved
+date: Date
+assessor: Assessor
+competency-profile: Competency profile
+resulting-level: Resulting level
+decision: Decision
+awarded: Micro-credential awarded
+not-yet-awarded: Not yet awarded
+descriptor: Micro-credential descriptor
+descriptor-intro: Information elements following the European approach to micro-credentials (Council Recommendation of 16 June 2022). Every unit is also described as a standalone part so that it can be recognised and stacked on its own.
+mandatory-elements: Mandatory elements
+optional-elements: Optional elements
+element: Element
+value: Value
+units-standalone: Units (each can be assessed and recorded on its own)
+framework-ref: Framework reference
+time: Time
+of: of
+type-hook: Starting point
+type-concept: Concept
+type-misconception: Misconception
+your-prediction: Your prediction
+your-observation: What you observed
+your-explanation: Your explanation
+your-answer: Your notes
+evidence-draft: Draft your evidence here (saved in this browser) – hand in the final artefact as described.
+course-start: Start with unit 1
+how-evaluated: How this micro-credential is evaluated
+about: About this micro-credential
+continue: Continue

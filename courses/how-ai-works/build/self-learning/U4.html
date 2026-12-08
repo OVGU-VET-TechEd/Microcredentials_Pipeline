@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 · Language Models: The Next-Token Machine – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body class="">
+<header class="topbar">
+  <a class="home" href="index.html">How AI Works: Concepts You Can See, Change and Teach</a>
+  <div class="progress" role="progressbar" aria-label="Progress"><span class="bar"></span></div>
+  <span class="progress-label"></span>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Units">
+    <ol class="units-nav">
+<li class=""><a href="U1.html">U1 · Learning from Examples</a></li>
+<li class=""><a href="U2.html">U2 · Learning as Optimisation</a></li>
+<li class=""><a href="U3.html">U3 · Neural Networks: Many Simple Units</a></li>
+<li class="current"><a href="U4.html">U4 · Language Models: The Next-Token Machine</a></li>
+<li class=""><a href="U5.html">U5 · AI in the Classroom: Bias, Reliability, Responsibility</a></li>
+    </ol>
+    <ol class="toc"></ol>
+  </nav>
+  <main>
+    <header class="unit-head">
+      <p class="eyebrow">Unit 4 / 5 · 6 h</p>
+      <h1>Language Models: The Next-Token Machine</h1>
+      <div class="lede"><p>How a chatbot writes – token by token, drawn from probabilities – and why fluent text can be false.</p></div>
+      <div class="unit-meta">
+        <div><h2>Learning outcomes</h2><ul>
+<li><strong>U4.LO1</strong> explain text generation as repeated next-token prediction from probabilities learned from text</li>
+<li><strong>U4.LO2</strong> explain how temperature changes the sampling and the character of generated text</li>
+<li><strong>U4.LO3</strong> explain hallucination as a structural consequence of generating plausible continuations</li>
+</ul></div>
+        <div><h2>Competencies</h2><ul>
+<li><strong>C4</strong> Explain how a language model produces text by repeatedly predicting and sampling the next token, and why fluent output can be false.</li>
+</ul></div>
+      </div>
+    </header>
+<section class="block block--hook" id="U4.h1" data-block="U4.h1" data-minutes="15" data-title="A confident answer – and it is wrong">
+  <header class="block-head"><span class="block-type">Starting point</span><span class="block-min">15 min</span></header>
+  <h2>A confident answer – and it is wrong</h2>
+  <div class="prose"><p>A pupil asks a chatbot for the source of a quotation for her presentation. The chatbot gives an author, a book title and a page number. The text reads well. The book does not exist.</p>
+<p>Was that a lie? A glitch? Or a predictable result of how the system produces text? By the end of this unit you will have built a tiny text generator that makes the same kind of error – and you will be able to explain why.</p></div>
+  <label class="done"><input type="checkbox" data-done="U4.h1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U4.c1" data-block="U4.c1" data-minutes="30" data-title="Tokens and next-token probabilities">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">30 min</span></header>
+  <h2>Tokens and next-token probabilities</h2>
+  <div class="prose"><p>A language model works with <strong>tokens</strong>: words, parts of words or punctuation marks. The text "Mars is a red planet." might be split into <em>Mars · is · a · red · planet · .</em></p>
+<p>At its core, a language model does one thing: given the tokens so far (the <strong>context</strong>), it computes a <strong>probability for every possible next token</strong> (<a class="cite" href="#ref-jurafsky2025" title="Jurafsky, D., &amp; Martin, J. H. (2025). *Speech and language processing* (3rd ed., online draft).">Jurafsky &amp; Martin, 2025, ch. 3</a>). To write text, this step is repeated: choose one token, append it to the context, compute the probabilities again.</p>
+<p>The simplest language models, <strong>n-gram models</strong>, get these probabilities by counting in a training text which token followed which context. Your simulation is such a model. Large language models replace counting with a neural network (a <em>transformer</em>) that has billions of parameters and can take thousands of previous tokens into account (<a class="cite" href="#ref-vaswani2017" title="Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. *Advances in Neural Information Processing Systems, 30*.">Vaswani et al., 2017</a>). Its parameters are trained, with gradient descent as in U2, to predict the next token in huge amounts of text.</p>
+<p>The principle stays the same: <strong>context in, probabilities for the next token out</strong>.</p></div>
+  <aside class="key"><strong>Key message</strong><p>A language model computes probabilities for the next token from the context – and writes by repeating this step.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U4.c1"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U4.s1" data-block="U4.s1" data-minutes="60" data-title="Build your own next-token machine">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">60 min</span></header>
+  <h2>Build your own next-token machine</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>The model was "trained" on 12 true sentences about space. It only uses counts of which token followed which. Will all generated sentences be true? Will they all be copies of the training sentences?</p>
+      <textarea data-save="MC-AIW-01:U4.s1:predict" data-label="Build your own next-token machine – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><ol>
+<li>Press <strong>next token</strong> several times and watch the probability bars change with the context.</li>
+<li>Press <strong>10 sentences</strong>. Count the copies and the new recombinations.</li>
+<li>Set the context length to 2 and 3 and generate again.</li>
+<li>Choose <em>my own text</em> and write 8–10 true sentences on a school topic of your choice; generate 10 sentences.</li>
+</ol>
+      <figure class="sim"><iframe src="simulations/next-token.html?corpus=space&amp;context=1" title="A tiny language model: next-token prediction" style="height:680px" loading="lazy"></iframe>
+        <figcaption>A tiny language model: next-token prediction · <a href="simulations/next-token.html?corpus=space&amp;context=1" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U4.s1:observe" data-label="Build your own next-token machine – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>Pick one new sentence that is false (e.g. "the earth orbits the moon"). Explain, step by step from the probability bars, how the model produced it. Why does a longer context produce more copies and fewer new sentences?</p>
+      <textarea data-save="MC-AIW-01:U4.s1:explain" data-label="Build your own next-token machine – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  
+  <details class="fallback"><summary>If this does not load</summary><p>Write 8 short true sentences on a sheet. Cut them into words. Start with "the" and always pick a word that followed the current word somewhere in your sentences. Check each new sentence: is it in your list? Is it true?</p></details>
+  <label class="done"><input type="checkbox" data-done="U4.s1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U4.c2" data-block="U4.c2" data-minutes="20" data-title="From probabilities to a choice: sampling and temperature">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">20 min</span></header>
+  <h2>From probabilities to a choice: sampling and temperature</h2>
+  <div class="prose"><p>The model delivers a probability distribution; a <strong>decoding</strong> procedure picks the actual token.</p>
+<ul>
+<li><strong>Greedy:</strong> always take the most likely token. Output is predictable but tends to be repetitive (<a class="cite" href="#ref-holtzman2020" title="Holtzman, A., Buys, J., Du, L., Forbes, M., &amp; Choi, Y. (2020). The curious case of neural text degeneration. *International Conference on Learning Representations (ICLR)*.">Holtzman et al., 2020</a>).</li>
+<li><strong>Sampling:</strong> draw a token at random according to the probabilities. Output is more varied.</li>
+<li><strong>Temperature</strong> reshapes the distribution before drawing: low temperature makes likely tokens even more likely (close to greedy), high temperature flattens the distribution so that unlikely tokens are chosen more often.</li>
+<li><strong>Top-k / top-p</strong> restrict the draw to the most likely candidates (<a class="cite" href="#ref-holtzman2020" title="Holtzman, A., Buys, J., Du, L., Forbes, M., &amp; Choi, Y. (2020). The curious case of neural text degeneration. *International Conference on Learning Representations (ICLR)*.">Holtzman et al., 2020</a>).</li>
+</ul>
+<p>The same model with the same question can therefore give different answers – the variation is built into the procedure.</p></div>
+  
+  <label class="done"><input type="checkbox" data-done="U4.c2"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U4.s2" data-block="U4.s2" data-minutes="40" data-title="Turn up the temperature">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">40 min</span></header>
+  <h2>Turn up the temperature</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>At temperature 1, "homework" has the highest probability. What will happen to its probability at temperature 0.2 and at 3? How often will "taxes" be drawn in 200 draws at each temperature?</p>
+      <textarea data-save="MC-AIW-01:U4.s2:predict" data-label="Turn up the temperature – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><p>Draw 200 words at temperatures 0.2, 1 and 3. Then set top-k to 2 and repeat at temperature 3. Switch to the <em>capital city</em> sentence: what do the probabilities of "Canberra" and "Sydney" mean for a factual question?</p>
+      <figure class="sim"><iframe src="simulations/temperature.html?T=1&amp;context=homework" title="Temperature: from scores to probabilities to a choice" style="height:600px" loading="lazy"></iframe>
+        <figcaption>Temperature: from scores to probabilities to a choice · <a href="simulations/temperature.html?T=1&amp;context=homework" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U4.s2:observe" data-label="Turn up the temperature – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>Explain in your own words what temperature does to the distribution and why a factual answer can change between two identical questions.</p>
+      <textarea data-save="MC-AIW-01:U4.s2:explain" data-label="Turn up the temperature – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  
+  <details class="fallback"><summary>If this does not load</summary><p>Write six words on cards and give each a number of tickets (e.g. 8, 4, 2, 1, 1, 1). Draw a ticket blindly 20 times. Then make the differences bigger (square the numbers) or smaller (all cards nearly equal) and draw again.</p></details>
+  <label class="done"><input type="checkbox" data-done="U4.s2"> Mark as done</label>
+</section>
+<section class="block block--resource" id="U4.r1" data-block="U4.r1" data-minutes="45" data-title="Transformer Explainer: a real language model in your browser">
+  <header class="block-head"><span class="block-type">Web resource</span><span class="block-min">45 min</span></header>
+  <h2>Transformer Explainer: a real language model in your browser</h2>
+  <div class="prose"><h3>Why this resource</h3><p>Transformer Explainer runs a small real language model (GPT-2) in the browser and shows how it turns a text into probabilities for the next token, including a temperature slider (<a class="cite" href="#ref-cho2024" title="Cho, A., Kim, G. C., Karpekov, A., Helbling, A., Wang, Z. J., Lee, S., Hoover, B., &amp; Chau, D. H. (2024). *Transformer Explainer: Interactive learning of text-generative models* (arXiv:2408.04619). arXiv.">Cho et al., 2024</a>). It connects your toy model with a real one.</p></div>
+  <p><a class="button" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://poloclub.github.io/transformer-explainer/</span></p>
+  <div class="task"><strong>Your task</strong><p>Enter a sentence beginning of your own. 1. Look at the list of next-token probabilities at the end of the pipeline. 2. Change the temperature and watch the distribution. 3. Generate several continuations. Note one similarity and one difference to your next-token machine.</p></div>
+  <textarea data-save="MC-AIW-01:U4.r1" data-label="Transformer Explainer: a real language model in your browser" placeholder="Your notes" rows="3"></textarea>
+  <details class="fallback"><summary>If this does not load</summary><p>Use the next-token machine with context length 3 and your own text, and compare it with context length 1: describe how more context changes the probabilities.</p></details>
+  <label class="done"><input type="checkbox" data-done="U4.r1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U4.c3" data-block="U4.c3" data-minutes="25" data-title="Plausible is not the same as true">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">25 min</span></header>
+  <h2>Plausible is not the same as true</h2>
+  <div class="prose"><p>Your next-token machine produced sentences that read well and are false. Nothing in the procedure checks truth: each token is chosen because it is a likely continuation <strong>of the text so far</strong>, not because the statement matches the world.</p>
+<p>Large language models produce far more convincing text, but the generation step is the same. Output that is fluent but unsupported or false is called <strong>hallucination</strong> (<a class="cite" href="#ref-ji2023" title="Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., &amp; Fung, P. (2023). Survey of hallucination in natural language generation. *ACM Computing Surveys, 55*(12), Article 248.">Ji et al., 2023</a>). It is not an occasional malfunction but a structural consequence of generating plausible continuations. Kalai and colleagues argue that standard training and evaluation even reward confident guessing over admitting uncertainty (<a class="cite" href="#ref-kalai2025" title="Kalai, A. T., Nachum, O., Vempala, S. S., &amp; Zhang, E. (2025). *Why language models hallucinate* (arXiv:2509.04664). arXiv.">Kalai et al., 2025</a>).</p>
+<p>Some chatbots add retrieved documents or search results to the context. This can improve factual accuracy, but the answer is still generated token by token and can still misrepresent the source. Fluent text is therefore no evidence of correctness (<a class="cite" href="#ref-bender2021" title="Bender, E. M., Gebru, T., McMillan-Major, A., &amp; Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? *Proceedings of FAccT &#x27;21*, 610–623.">Bender et al., 2021</a>).</p></div>
+  <aside class="key"><strong>Key message</strong><p>Language models generate plausible text; whether it is true must be checked outside the model.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U4.c3"> Mark as done</label>
+</section>
+<section class="block block--misconception" id="U4.m1" data-block="U4.m1" data-minutes="15" data-title="The chatbot looks the answer up">
+  <header class="block-head"><span class="block-type">Misconception</span><span class="block-min">15 min</span></header>
+  <h2>The chatbot looks the answer up</h2>
+  <div class="myth-fact">
+    <div class="myth"><strong>Common belief</strong><p>A chatbot answers by looking up the correct answer in a big database.</p></div>
+    <div class="fact"><strong>More accurate</strong><p>A language model generates its answer token by token from probabilities computed by its parameters. There is no table of stored answers. Facts that appear frequently in the training text often come out correctly – rare facts, exact numbers and references are where errors are most likely.</p>
+<p>A useful test with pupils: ask a chatbot for the sources of a claim and check whether they exist.</p></div>
+  </div>
+  
+  <label class="done"><input type="checkbox" data-done="U4.m1"> Mark as done</label>
+</section>
+<section class="block block--reflection" id="U4.f1" data-block="U4.f1" data-minutes="15" data-title="Your own use of chatbots">
+  <header class="block-head"><span class="block-type">Reflection</span><span class="block-min">15 min</span></header>
+  <h2>Your own use of chatbots</h2>
+  <blockquote class="prompt"><p>In which of your own uses of a chatbot would a fluent but false answer have mattered most? What would you check, and how, after this unit?</p></blockquote>
+  <textarea data-save="MC-AIW-01:U4.f1" data-label="Your own use of chatbots" placeholder="Your notes (saved in this browser only)" rows="5"></textarea>
+  <label class="done"><input type="checkbox" data-done="U4.f1"> Mark as done</label>
+</section>
+<section class="block block--transfer" id="U4.t1" data-block="U4.t1" data-minutes="20" data-title="A next-token lesson for pupils">
+  <header class="block-head"><span class="block-type">In your classroom</span><span class="block-min">20 min</span></header>
+  <h2>A next-token lesson for pupils</h2>
+  <div class="prose"><p>The paper version of the next-token machine needs no computer and works from grade 7:</p>
+<ol>
+<li>Each group writes 8 true sentences about the current subject topic.</li>
+<li>Cut into word cards; generate new sentences by the rule "pick a word that followed the current word".</li>
+<li>Sort the results into <em>copied – new and true – new and false</em>.</li>
+<li>Discussion: "What would a chatbot have to do to avoid the false ones?"</li>
+</ol>
+<p>Pupils experience directly that fluent output is a by-product of the procedure – a stronger argument than any warning.</p></div>
+  <label class="done"><input type="checkbox" data-done="U4.t1"> Mark as done</label>
+</section>
+<section class="block block--evidence" id="U4.e1" data-block="U4.e1" data-minutes="65" data-title="Generator lab notebook">
+  <header class="block-head"><span class="block-type">Evidence task</span><span class="block-min">65 min</span></header>
+  <h2>Generator lab notebook</h2>
+  <div class="prose"><p>Document your work with the next-token machine on your <strong>own</strong> training text (8–12 true sentences on a school topic):</p>
+<p><strong>A. Mechanism</strong> – one generated sentence explained token by token with screenshots of the probability bars.</p>
+<p><strong>B. Temperature</strong> – generated output at three temperatures (e.g. 0.2, 1, 2.5) and an explanation of the differences.</p>
+<p><strong>C. Fluent but false</strong> – one generated sentence that is fluent and false, with a mechanistic explanation of how it arose, and one rule for pupils' use of chatbots that follows from it.</p></div>
+  <div class="task"><strong>Output</strong><p>One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U4_&lt;your name&gt;</code>.</p></div>
+  <div class="criteria"><strong>Criteria</strong><ul>
+<li><strong>U4.K1</strong> (C4) Explains with own generator output how each token follows from the probabilities given the context.</li>
+<li><strong>U4.K2</strong> (C4) Documents output at three temperatures and explains the differences.</li>
+<li><strong>U4.K3</strong> (C4) Identifies a fluent but false generated sentence and explains mechanistically why it was produced.</li>
+</ul></div>
+  <textarea class="evidence-draft" data-save="MC-AIW-01:U4.e1" data-label="Evidence task: Generator lab notebook" placeholder="Draft your evidence here (saved in this browser) – hand in the final artefact as described." rows="10"></textarea>
+  <label class="done"><input type="checkbox" data-done="U4.e1"> Mark as done</label>
+</section>
+<section class="block block--summary" id="U4.z1" data-block="U4.z1" data-minutes="10" data-title="Summary">
+  <header class="block-head"><span class="block-type">Summary</span><span class="block-min">10 min</span></header>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+<li>A language model computes <strong>probabilities for the next token</strong> from the context and writes by repeating this step.</li>
+<li><strong>Sampling</strong> and <strong>temperature</strong> decide which token is actually chosen – variation is built in.</li>
+<li>Fluent output is a likely continuation, <strong>not a checked fact</strong>: hallucination is structural.</li>
+</ul></div>
+  <aside class="key"><strong>Key message</strong><p>Plausible text is the product; truth has to be checked separately.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U4.z1"> Mark as done</label>
+</section>
+    <section class="assessment" id="assessment">
+<h3>Evaluation · U4 Language Models: The Next-Token Machine</h3>
+<p><strong>Evidence task: Generator lab notebook</strong> (65 min)</p>
+<p>Document your work with the next-token machine on your <strong>own</strong> training text (8–12 true sentences on a school topic):</p>
+<p><strong>A. Mechanism</strong> – one generated sentence explained token by token with screenshots of the probability bars.</p>
+<p><strong>B. Temperature</strong> – generated output at three temperatures (e.g. 0.2, 1, 2.5) and an explanation of the differences.</p>
+<p><strong>C. Fluent but false</strong> – one generated sentence that is fluent and false, with a mechanistic explanation of how it arose, and one rule for pupils' use of chatbots that follows from it.</p>
+<p><strong>Output:</strong> One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U4_&lt;your name&gt;</code>.</p>
+<p><strong>Pass rule:</strong> All three criteria at least "meets".</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Competency</th>
+<th>Outcome</th>
+<th>Not yet</th>
+<th>Meets</th>
+<th>Exceeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>U4.K1</strong> Explains with own generator output how each token follows from the probabilities given the context.</td>
+<td>C4</td>
+<td>U4.LO1</td>
+<td>Generation described as looking up or understanding.</td>
+<td>Correct step-by-step account with one documented example.</td>
+<td>Compares context lengths and explains what changes.</td>
+</tr>
+<tr>
+<td><strong>U4.K2</strong> Documents output at three temperatures and explains the differences.</td>
+<td>C4</td>
+<td>U4.LO2</td>
+<td>Fewer than three temperatures or no explanation.</td>
+<td>Three temperatures, differences explained via the probability distribution.</td>
+<td>Relates the result to a real chatbot setting (e.g. creative vs. factual tasks).</td>
+</tr>
+<tr>
+<td><strong>U4.K3</strong> Identifies a fluent but false generated sentence and explains mechanistically why it was produced.</td>
+<td>C4</td>
+<td>U4.LO3</td>
+<td>No such sentence or the explanation blames a "mistake" or "lie".</td>
+<td>Sentence documented; explanation refers to recombining frequent continuations without a truth check.</td>
+<td>Derives a concrete rule for using chatbots in class.</td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section class="sources-list" id="sources">
+      <h2>Sources</h2>
+<ol class="sources">
+<li id="ref-jurafsky2025">Jurafsky, D., &amp; Martin, J. H. (2025). <em>Speech and language processing</em> (3rd ed., online draft). <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li id="ref-vaswani2017">Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention is all you need. <em>Advances in Neural Information Processing Systems, 30</em>. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+<li id="ref-holtzman2020">Holtzman, A., Buys, J., Du, L., Forbes, M., &amp; Choi, Y. (2020). The curious case of neural text degeneration. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/1904.09751">https://arxiv.org/abs/1904.09751</a></li>
+<li id="ref-cho2024">Cho, A., Kim, G. C., Karpekov, A., Helbling, A., Wang, Z. J., Lee, S., Hoover, B., &amp; Chau, D. H. (2024). <em>Transformer Explainer: Interactive learning of text-generative models</em> (arXiv:2408.04619). arXiv. <a href="https://arxiv.org/abs/2408.04619">https://arxiv.org/abs/2408.04619</a></li>
+<li id="ref-ji2023">Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., &amp; Fung, P. (2023). Survey of hallucination in natural language generation. <em>ACM Computing Surveys, 55</em>(12), Article 248. <a href="https://doi.org/10.1145/3571730">https://doi.org/10.1145/3571730</a></li>
+<li id="ref-kalai2025">Kalai, A. T., Nachum, O., Vempala, S. S., &amp; Zhang, E. (2025). <em>Why language models hallucinate</em> (arXiv:2509.04664). arXiv. <a href="https://arxiv.org/abs/2509.04664">https://arxiv.org/abs/2509.04664</a></li>
+<li id="ref-bender2021">Bender, E. M., Gebru, T., McMillan-Major, A., &amp; Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? <em>Proceedings of FAccT '21</em>, 610–623. <a href="https://doi.org/10.1145/3442188.3445922">https://doi.org/10.1145/3442188.3445922</a></li>
+</ol>
+    </section>
+
+    <nav class="pager">
+      <a class="prev" href="U3.html">← Neural Networks: Many Simple Units</a>
+      <a class="next" href="U5.html">AI in the Classroom: Bias, Reliability, Responsibility →</a>
+    </nav>
+    <footer class="page-foot">
+      <button type="button" class="portfolio-btn">Download my portfolio (Markdown)</button>
+      <p class="small">Your reflections and evidence are stored only in this browser. Download them regularly – the portfolio is what you hand in.</p>
+      <p class="small stamp">Draft · core content not yet released (no QA record) · 2026-11-30</p>
+    </footer>
+  </main>
+</div>
+<script type="application/json" id="mc-data">{"course": "MC-AIW-01", "unit": "U4", "title": "Language Models: The Next-Token Machine", "units": [{"id": "U1", "title": "Learning from Examples", "file": "U1.html", "blocks": ["U1.h1", "U1.c1", "U1.r1", "U1.s1", "U1.c2", "U1.s2", "U1.m1", "U1.f1", "U1.t1", "U1.e1", "U1.z1"], "minutes": 360}, {"id": "U2", "title": "Learning as Optimisation", "file": "U2.html", "blocks": ["U2.h1", "U2.c1", "U2.s1", "U2.c2", "U2.s2", "U2.r1", "U2.m1", "U2.a1", "U2.f1", "U2.t1", "U2.e1", "U2.z1"], "minutes": 360}, {"id": "U3", "title": "Neural Networks: Many Simple Units", "file": "U3.html", "blocks": ["U3.h1", "U3.c1", "U3.s1", "U3.c2", "U3.s2", "U3.r1", "U3.m1", "U3.c3", "U3.f1", "U3.t1", "U3.e1", "U3.z1"], "minutes": 360}, {"id": "U4", "title": "Language Models: The Next-Token Machine", "file": "U4.html", "blocks": ["U4.h1", "U4.c1", "U4.s1", "U4.c2", "U4.s2", "U4.r1", "U4.c3", "U4.m1", "U4.f1", "U4.t1", "U4.e1", "U4.z1"], "minutes": 360}, {"id": "U5", "title": "AI in the Classroom: Bias, Reliability, Responsibility", "file": "U5.html", "blocks": ["U5.h1", "U5.c1", "U5.s1", "U5.r1", "U5.c2", "U5.r2", "U5.a1", "U5.m1", "U5.f1", "U5.t1", "U5.e1", "U5.z1"], "minutes": 360}], "blocks": [{"id": "U4.h1", "type": "hook", "title": "A confident answer – and it is wrong", "minutes": 15}, {"id": "U4.c1", "type": "concept", "title": "Tokens and next-token probabilities", "minutes": 30}, {"id": "U4.s1", "type": "simulation", "title": "Build your own next-token machine", "minutes": 60}, {"id": "U4.c2", "type": "concept", "title": "From probabilities to a choice: sampling and temperature", "minutes": 20}, {"id": "U4.s2", "type": "simulation", "title": "Turn up the temperature", "minutes": 40}, {"id": "U4.r1", "type": "resource", "title": "Transformer Explainer: a real language model in your browser", "minutes": 45}, {"id": "U4.c3", "type": "concept", "title": "Plausible is not the same as true", "minutes": 25}, {"id": "U4.m1", "type": "misconception", "title": "The chatbot looks the answer up", "minutes": 15}, {"id": "U4.f1", "type": "reflection", "title": "Your own use of chatbots", "minutes": 15}, {"id": "U4.t1", "type": "transfer", "title": "A next-token lesson for pupils", "minutes": 20}, {"id": "U4.e1", "type": "evidence", "title": "Generator lab notebook", "minutes": 65}, {"id": "U4.z1", "type": "summary", "title": "Summary", "minutes": 10}], "saveKeys": ["MC-AIW-01:U4.f1", "MC-AIW-01:U4.e1"]}</script>
+
+<script src="assets/course.js"></script>
+</body>
+</html>

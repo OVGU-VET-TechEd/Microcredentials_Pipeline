@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U2 · Learning as Optimisation – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body class="">
+<header class="topbar">
+  <a class="home" href="index.html">How AI Works: Concepts You Can See, Change and Teach</a>
+  <div class="progress" role="progressbar" aria-label="Progress"><span class="bar"></span></div>
+  <span class="progress-label"></span>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Units">
+    <ol class="units-nav">
+<li class=""><a href="U1.html">U1 · Learning from Examples</a></li>
+<li class="current"><a href="U2.html">U2 · Learning as Optimisation</a></li>
+<li class=""><a href="U3.html">U3 · Neural Networks: Many Simple Units</a></li>
+<li class=""><a href="U4.html">U4 · Language Models: The Next-Token Machine</a></li>
+<li class=""><a href="U5.html">U5 · AI in the Classroom: Bias, Reliability, Responsibility</a></li>
+    </ol>
+    <ol class="toc"></ol>
+  </nav>
+  <main>
+    <header class="unit-head">
+      <p class="eyebrow">Unit 2 / 5 · 6 h</p>
+      <h1>Learning as Optimisation</h1>
+      <div class="lede"><p>What "the model was trained" means – parameters, a loss, and many small steps downhill.</p></div>
+      <div class="unit-meta">
+        <div><h2>Learning outcomes</h2><ul>
+<li><strong>U2.LO1</strong> describe training as reducing an error measure (loss) by adjusting parameters</li>
+<li><strong>U2.LO2</strong> predict and explain the effect of the learning rate on gradient descent (too small, suitable, too large)</li>
+<li><strong>U2.LO3</strong> explain how the choice of training data, including outliers, changes the trained parameters</li>
+</ul></div>
+        <div><h2>Competencies</h2><ul>
+<li><strong>C2</strong> Describe training as the step-by-step adjustment of parameters that reduces an error measure, and predict how learning rate and data affect the result.</li>
+</ul></div>
+      </div>
+    </header>
+<section class="block block--hook" id="U2.h1" data-block="U2.h1" data-minutes="15" data-title="What happens when a model is &#x27;trained&#x27;?">
+  <header class="block-head"><span class="block-type">Starting point</span><span class="block-min">15 min</span></header>
+  <h2>What happens when a model is 'trained'?</h2>
+  <div class="prose"><p>News reports say a model "was trained for weeks on thousands of computers". It sounds like schooling. In fact, training is a precisely defined computation: a long series of small numerical adjustments, each one chosen to make a single number – the <strong>loss</strong> – a little smaller.</p>
+<p>In this unit you will do these adjustments yourself, then let the computer take over, and find out why the size of each step matters so much.</p></div>
+  <label class="done"><input type="checkbox" data-done="U2.h1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U2.c1" data-block="U2.c1" data-minutes="30" data-title="Parameters and loss">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">30 min</span></header>
+  <h2>Parameters and loss</h2>
+  <div class="prose"><p>Every model has <strong>parameters</strong>: numbers that determine its output. The simplest example is a straight line</p>
+<p><em>y = w · x + b</em></p>
+<p>with two parameters: the slope <em>w</em> and the intercept <em>b</em>. Different values of <em>w</em> and <em>b</em> give different lines – different models.</p>
+<p>To say which line is "best" for some data, we need a number that measures how wrong a line is: the <strong>loss</strong> (also: error or cost function). A common choice is the <strong>mean squared error</strong>: for every data point take the vertical distance between point and line, square it, and average over all points (<a class="cite" href="#ref-hastie2009" title="Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). *The elements of statistical learning: Data mining, inference, and prediction* (2nd ed.). Springer.">Hastie et al., 2009, ch. 3.2</a>).</p>
+<p>Training then means: <strong>find the parameter values with the lowest loss</strong>. For a line you could almost guess them. Large models have millions or billions of parameters, so they need a systematic procedure (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 4.3</a>).</p>
+<p>You can picture all possible parameter combinations as a landscape: every point (<em>w</em>, <em>b</em>) has a height – its loss. The best model sits at the bottom of the deepest valley.</p></div>
+  <aside class="key"><strong>Key message</strong><p>Training does not store facts; it changes parameter values so that the loss gets smaller.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U2.c1"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U2.s1" data-block="U2.s1" data-minutes="65" data-title="Fit a line – by hand, then by gradient descent">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">65 min</span></header>
+  <h2>Fit a line – by hand, then by gradient descent</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>Look at the points and the current line. In which direction would you move the slope <em>w</em> and the intercept <em>b</em>? Where on the right-hand loss landscape do you expect the best line to lie?</p>
+      <textarea data-save="MC-AIW-01:U2.s1:predict" data-label="Fit a line – by hand, then by gradient descent – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><ol>
+<li>Move <em>w</em> and <em>b</em> by hand until the loss is as small as you can get it. Note the loss.</li>
+<li>Press <strong>reset</strong>, then <strong>1 training step</strong> five times and watch the orange dot on the landscape.</li>
+<li>Press <strong>run 40 steps</strong>.</li>
+<li>Switch on <strong>add one extreme outlier</strong> and repeat from the start. Where does the line end up now?</li>
+</ol>
+      <figure class="sim"><iframe src="simulations/line-fit.html?w=-1&amp;b=2" title="Training = going downhill on the loss" style="height:640px" loading="lazy"></iframe>
+        <figcaption>Training = going downhill on the loss · <a href="simulations/line-fit.html?w=-1&amp;b=2" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U2.s1:observe" data-label="Fit a line – by hand, then by gradient descent – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>Why does every automatic step lower the loss? Why does a single outlier pull the line so strongly? (Hint: what happens to a distance when it is squared?)</p>
+      <textarea data-save="MC-AIW-01:U2.s1:explain" data-label="Fit a line – by hand, then by gradient descent – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  <div class="prose small"><p>The automatic step is gradient descent: each parameter moves a little against the slope of the loss landscape at the current point (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 4.3</a>).</p></div>
+  <details class="fallback"><summary>If this does not load</summary><p>Draw 6 points that roughly lie on a line. Lay a ruler on them in three positions and add up the squared vertical distances each time. The position with the smallest sum is the best fit.</p></details>
+  <label class="done"><input type="checkbox" data-done="U2.s1"> Mark as done</label>
+</section>
+<section class="block block--concept" id="U2.c2" data-block="U2.c2" data-minutes="25" data-title="Gradient descent: small steps downhill">
+  <header class="block-head"><span class="block-type">Concept</span><span class="block-min">25 min</span></header>
+  <h2>Gradient descent: small steps downhill</h2>
+  <div class="prose"><p>Imagine standing on the loss landscape in fog. You cannot see the valley, but you can feel the slope under your feet. Gradient descent does exactly this:</p>
+<ol>
+<li>compute the slope (the <strong>gradient</strong>) of the loss at the current parameters,</li>
+<li>move every parameter a small step <strong>against</strong> the slope,</li>
+<li>repeat.</li>
+</ol>
+<p>As a formula for one parameter: <em>new value = old value − learning rate × slope</em>.</p>
+<p>The <strong>learning rate</strong> sets the step size. Too small: progress is slow. Suitable: the loss falls steadily. Too large: the steps overshoot the valley, the parameters jump back and forth or even run away (<strong>divergence</strong>) (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 4.3</a>).</p>
+<p>Two further effects matter in practice. A landscape can have several valleys; gradient descent stops in the one it reaches first (<strong>local minimum</strong>). <strong>Momentum</strong> carries part of the previous step forward, which can roll the parameters through small dips (<a class="cite" href="#ref-goodfellow2016" title="Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). *Deep learning*. MIT Press.">Goodfellow et al., 2016, ch. 8.3</a>). For neural networks, the gradient of millions of parameters is computed efficiently with <strong>backpropagation</strong> (<a class="cite" href="#ref-rumelhart1986" title="Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature, 323*, 533–536.">Rumelhart et al., 1986</a>).</p></div>
+  
+  <label class="done"><input type="checkbox" data-done="U2.c2"> Mark as done</label>
+</section>
+<section class="block block--simulation" id="U2.s2" data-block="U2.s2" data-minutes="55" data-title="The learning rate experiment">
+  <header class="block-head"><span class="block-type">Simulation</span><span class="block-min">55 min</span></header>
+  <h2>The learning rate experiment</h2>
+  <ol class="poe">
+    <li class="poe-step"><h3>Predict</h3><p>The curve has two valleys. The start is at 3. With learning rate 0.1, where will the parameter end up after 20 steps? And with learning rate 1.0?</p>
+      <textarea data-save="MC-AIW-01:U2.s2:predict" data-label="The learning rate experiment – Predict" placeholder="Your prediction" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Observe</h3><p>Run the experiment with learning rates 0.02, 0.1, 0.5 and 1.2 (press <strong>animate</strong> each time). Then start at −3.5. Finally, set the start back to 3, learning rate 0.1 and raise the momentum to 0.9.</p>
+      <figure class="sim"><iframe src="simulations/gradient-descent.html?lr=0.1&amp;start=3" title="Learning rate: steps down a loss curve" style="height:560px" loading="lazy"></iframe>
+        <figcaption>Learning rate: steps down a loss curve · <a href="simulations/gradient-descent.html?lr=0.1&amp;start=3" target="_blank" rel="noopener">Open in a new tab ↗</a></figcaption></figure>
+      <textarea data-save="MC-AIW-01:U2.s2:observe" data-label="The learning rate experiment – Observe" placeholder="What you observed" rows="3"></textarea></li>
+    <li class="poe-step"><h3>Explain</h3><p>Fill in a table: learning rate · what happened · final loss. Explain the three typical behaviours (slow, converging, overshooting). Why does momentum change which valley the parameter reaches?</p>
+      <textarea data-save="MC-AIW-01:U2.s2:explain" data-label="The learning rate experiment – Explain" placeholder="Your explanation" rows="4"></textarea></li>
+  </ol>
+  
+  <details class="fallback"><summary>If this does not load</summary><p>Draw a curve with two valleys. Put a coin on one side and move it a fixed fraction of the slope downhill, again and again. Try small and large fractions.</p></details>
+  <label class="done"><input type="checkbox" data-done="U2.s2"> Mark as done</label>
+</section>
+<section class="block block--resource" id="U2.r1" data-block="U2.r1" data-minutes="25" data-title="Why momentum really works (Distill)">
+  <header class="block-head"><span class="block-type">Web resource</span><span class="block-min">25 min</span></header>
+  <h2>Why momentum really works (Distill)</h2>
+  <div class="prose"><h3>Why this resource</h3><p>An interactive article with sliders for step size and momentum on a real optimisation problem (<a class="cite" href="#ref-goh2017" title="Goh, G. (2017). Why momentum really works. *Distill*.">Goh, 2017</a>). It shows the same behaviours as your experiment in a richer setting. The mathematics is optional – the first interactive figure is enough.</p></div>
+  <p><a class="button" href="https://distill.pub/2017/momentum/" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://distill.pub/2017/momentum/</span></p>
+  <div class="task"><strong>Your task</strong><p>Use only the first interactive figure. Find one step size where the path converges smoothly and one where it oscillates. Then raise the momentum. Note which of your observations from the learning-rate experiment you can see again.</p></div>
+  <textarea data-save="MC-AIW-01:U2.r1" data-label="Why momentum really works (Distill)" placeholder="Your notes" rows="3"></textarea>
+  <details class="fallback"><summary>If this does not load</summary><p>Re-run the learning-rate experiment with momentum 0, 0.5 and 0.9 at learning rate 0.05 and compare the number of steps needed to settle.</p></details>
+  <label class="done"><input type="checkbox" data-done="U2.r1"> Mark as done</label>
+</section>
+<section class="block block--misconception" id="U2.m1" data-block="U2.m1" data-minutes="15" data-title="Training puts knowledge into the model">
+  <header class="block-head"><span class="block-type">Misconception</span><span class="block-min">15 min</span></header>
+  <h2>Training puts knowledge into the model</h2>
+  <div class="myth-fact">
+    <div class="myth"><strong>Common belief</strong><p>During training, the model is given facts and rules, which it then stores.</p></div>
+    <div class="fact"><strong>More accurate</strong><p>During training, only parameter values change, step by step, so that the loss on the training examples falls. What the model later does follows entirely from these numbers.</p>
+<p>This matters for teaching: if pupils picture training as "telling the computer facts", they will expect it to apply those facts reliably. Picturing training as fitting parameters to examples explains why a model can be confidently wrong on unusual inputs.</p></div>
+  </div>
+  
+  <label class="done"><input type="checkbox" data-done="U2.m1"> Mark as done</label>
+</section>
+<section class="block block--activity" id="U2.a1" data-block="U2.a1" data-minutes="25" data-title="Data diet: one outlier, many effects">
+  <header class="block-head"><span class="block-type">Activity</span><span class="block-min">25 min</span></header>
+  <h2>Data diet: one outlier, many effects</h2>
+  <div class="prose"><p>Use the line-fitting simulation above.</p>
+<ol>
+<li>Without the outlier, run 40 steps and note <em>w</em>, <em>b</em> and the loss.</li>
+<li>Switch on the outlier, reset, run 40 steps again. Note the new values.</li>
+<li>Increase the noise to 0.5 and compare once more.</li>
+</ol>
+<p>Squared distances give far-away points a large weight in the loss, so a single extreme point can move the fitted line considerably (<a class="cite" href="#ref-hastie2009" title="Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). *The elements of statistical learning: Data mining, inference, and prediction* (2nd ed.). Springer.">Hastie et al., 2009, ch. 10.6</a>). The model is shaped by exactly the data it is given.</p></div>
+  <div class="task"><strong>Output</strong><p>A small before/after table and two sentences: what changed, and why.</p></div>
+  <textarea data-save="MC-AIW-01:U2.a1" data-label="Data diet: one outlier, many effects" placeholder="Your notes" rows="4"></textarea>
+  <label class="done"><input type="checkbox" data-done="U2.a1"> Mark as done</label>
+</section>
+<section class="block block--reflection" id="U2.f1" data-block="U2.f1" data-minutes="15" data-title="Steps, not insight">
+  <header class="block-head"><span class="block-type">Reflection</span><span class="block-min">15 min</span></header>
+  <h2>Steps, not insight</h2>
+  <blockquote class="prompt"><p>How would you have described "training an AI" before this unit? Which word would you now replace in that description, and with what?</p></blockquote>
+  <textarea data-save="MC-AIW-01:U2.f1" data-label="Steps, not insight" placeholder="Your notes (saved in this browser only)" rows="5"></textarea>
+  <label class="done"><input type="checkbox" data-done="U2.f1"> Mark as done</label>
+</section>
+<section class="block block--transfer" id="U2.t1" data-block="U2.t1" data-minutes="20" data-title="Fitting a line in a maths or science lesson">
+  <header class="block-head"><span class="block-type">In your classroom</span><span class="block-min">20 min</span></header>
+  <h2>Fitting a line in a maths or science lesson</h2>
+  <div class="prose"><p>Line fitting is already in many curricula (measurement series in physics, regression in statistics). It is a natural bridge to "how AI learns":</p>
+<ul>
+<li>Pupils fit a line to their own measurements by eye, then compare with the line found by gradient descent.</li>
+<li>The loss landscape shows that "the computer learned" means "the computer searched for good numbers".</li>
+<li>The outlier experiment opens a discussion about data quality: whose measurements are in the data?</li>
+</ul>
+<p>Keep the vocabulary consistent: <em>parameter, loss, step, learning rate.</em></p></div>
+  <label class="done"><input type="checkbox" data-done="U2.t1"> Mark as done</label>
+</section>
+<section class="block block--evidence" id="U2.e1" data-block="U2.e1" data-minutes="60" data-title="Lab report: training as optimisation">
+  <header class="block-head"><span class="block-type">Evidence task</span><span class="block-min">60 min</span></header>
+  <h2>Lab report: training as optimisation</h2>
+  <div class="prose"><p>Write a short lab report with three parts:</p>
+<p><strong>A. What training is</strong> – 150–250 words: parameters, loss and gradient-descent steps, illustrated with a screenshot of the loss landscape and the path of the steps.</p>
+<p><strong>B. Learning-rate experiment</strong> – a table with at least three learning rates (what happened, final loss) and an explanation of the behaviours.</p>
+<p><strong>C. Data experiment</strong> – the outlier comparison (before/after values) and why the line moved.</p></div>
+  <div class="task"><strong>Output</strong><p>One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U2_&lt;your name&gt;</code>.</p></div>
+  <div class="criteria"><strong>Criteria</strong><ul>
+<li><strong>U2.K1</strong> (C2) Describes training correctly as repeated parameter changes that lower a loss.</li>
+<li><strong>U2.K2</strong> (C2) Documents a learning-rate experiment with at least three values and explains the three behaviours.</li>
+<li><strong>U2.K3</strong> (C2) Shows with an experiment how one outlier or a change of data changes the fitted line, and explains why.</li>
+</ul></div>
+  <textarea class="evidence-draft" data-save="MC-AIW-01:U2.e1" data-label="Evidence task: Lab report: training as optimisation" placeholder="Draft your evidence here (saved in this browser) – hand in the final artefact as described." rows="10"></textarea>
+  <label class="done"><input type="checkbox" data-done="U2.e1"> Mark as done</label>
+</section>
+<section class="block block--summary" id="U2.z1" data-block="U2.z1" data-minutes="10" data-title="Summary">
+  <header class="block-head"><span class="block-type">Summary</span><span class="block-min">10 min</span></header>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+<li>A model is defined by its <strong>parameters</strong>; the <strong>loss</strong> measures how wrong it is.</li>
+<li><strong>Gradient descent</strong> repeats: slope → step against it.</li>
+<li>The <strong>learning rate</strong> decides between slow progress, steady convergence and overshooting.</li>
+<li>The trained parameters reflect the <strong>training data</strong> – including outliers.</li>
+</ul></div>
+  <aside class="key"><strong>Key message</strong><p>"Trained" means: parameters were adjusted step by step until the loss on the training data was small.</p></aside>
+  <label class="done"><input type="checkbox" data-done="U2.z1"> Mark as done</label>
+</section>
+    <section class="assessment" id="assessment">
+<h3>Evaluation · U2 Learning as Optimisation</h3>
+<p><strong>Evidence task: Lab report: training as optimisation</strong> (60 min)</p>
+<p>Write a short lab report with three parts:</p>
+<p><strong>A. What training is</strong> – 150–250 words: parameters, loss and gradient-descent steps, illustrated with a screenshot of the loss landscape and the path of the steps.</p>
+<p><strong>B. Learning-rate experiment</strong> – a table with at least three learning rates (what happened, final loss) and an explanation of the behaviours.</p>
+<p><strong>C. Data experiment</strong> – the outlier comparison (before/after values) and why the line moved.</p>
+<p><strong>Output:</strong> One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U2_&lt;your name&gt;</code>.</p>
+<p><strong>Pass rule:</strong> All three criteria at least "meets".</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Competency</th>
+<th>Outcome</th>
+<th>Not yet</th>
+<th>Meets</th>
+<th>Exceeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>U2.K1</strong> Describes training correctly as repeated parameter changes that lower a loss.</td>
+<td>C2</td>
+<td>U2.LO1</td>
+<td>Training is described as storing facts or rules, or the loss is not mentioned.</td>
+<td>Names parameters, loss and the downhill step and connects them correctly.</td>
+<td>Uses the loss landscape to explain why the path takes the route it takes.</td>
+</tr>
+<tr>
+<td><strong>U2.K2</strong> Documents a learning-rate experiment with at least three values and explains the three behaviours.</td>
+<td>C2</td>
+<td>U2.LO2</td>
+<td>Fewer than three values, or the behaviours are not explained.</td>
+<td>Three values with outcomes (slow, converging, oscillating/diverging) and a correct explanation.</td>
+<td>Also explains local minima or momentum with own evidence.</td>
+</tr>
+<tr>
+<td><strong>U2.K3</strong> Shows with an experiment how one outlier or a change of data changes the fitted line, and explains why.</td>
+<td>C2</td>
+<td>U2.LO3</td>
+<td>No data experiment, or the effect is explained without reference to the loss.</td>
+<td>Before/after comparison with the reason (squared distances weigh far points strongly).</td>
+<td>Draws a consequence for real data sets (e.g. who is under- or over-represented).</td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section class="sources-list" id="sources">
+      <h2>Sources</h2>
+<ol class="sources">
+<li id="ref-hastie2009">Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The elements of statistical learning: Data mining, inference, and prediction</em> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-0-387-84858-7">https://doi.org/10.1007/978-0-387-84858-7</a></li>
+<li id="ref-goodfellow2016">Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. <a href="https://www.deeplearningbook.org">https://www.deeplearningbook.org</a></li>
+<li id="ref-rumelhart1986">Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature, 323</em>, 533–536. <a href="https://doi.org/10.1038/323533a0">https://doi.org/10.1038/323533a0</a></li>
+<li id="ref-goh2017">Goh, G. (2017). Why momentum really works. <em>Distill</em>. <a href="https://doi.org/10.23915/distill.00006">https://doi.org/10.23915/distill.00006</a></li>
+</ol>
+    </section>
+
+    <nav class="pager">
+      <a class="prev" href="U1.html">← Learning from Examples</a>
+      <a class="next" href="U3.html">Neural Networks: Many Simple Units →</a>
+    </nav>
+    <footer class="page-foot">
+      <button type="button" class="portfolio-btn">Download my portfolio (Markdown)</button>
+      <p class="small">Your reflections and evidence are stored only in this browser. Download them regularly – the portfolio is what you hand in.</p>
+      <p class="small stamp">Draft · core content not yet released (no QA record) · 2026-11-30</p>
+    </footer>
+  </main>
+</div>
+<script type="application/json" id="mc-data">{"course": "MC-AIW-01", "unit": "U2", "title": "Learning as Optimisation", "units": [{"id": "U1", "title": "Learning from Examples", "file": "U1.html", "blocks": ["U1.h1", "U1.c1", "U1.r1", "U1.s1", "U1.c2", "U1.s2", "U1.m1", "U1.f1", "U1.t1", "U1.e1", "U1.z1"], "minutes": 360}, {"id": "U2", "title": "Learning as Optimisation", "file": "U2.html", "blocks": ["U2.h1", "U2.c1", "U2.s1", "U2.c2", "U2.s2", "U2.r1", "U2.m1", "U2.a1", "U2.f1", "U2.t1", "U2.e1", "U2.z1"], "minutes": 360}, {"id": "U3", "title": "Neural Networks: Many Simple Units", "file": "U3.html", "blocks": ["U3.h1", "U3.c1", "U3.s1", "U3.c2", "U3.s2", "U3.r1", "U3.m1", "U3.c3", "U3.f1", "U3.t1", "U3.e1", "U3.z1"], "minutes": 360}, {"id": "U4", "title": "Language Models: The Next-Token Machine", "file": "U4.html", "blocks": ["U4.h1", "U4.c1", "U4.s1", "U4.c2", "U4.s2", "U4.r1", "U4.c3", "U4.m1", "U4.f1", "U4.t1", "U4.e1", "U4.z1"], "minutes": 360}, {"id": "U5", "title": "AI in the Classroom: Bias, Reliability, Responsibility", "file": "U5.html", "blocks": ["U5.h1", "U5.c1", "U5.s1", "U5.r1", "U5.c2", "U5.r2", "U5.a1", "U5.m1", "U5.f1", "U5.t1", "U5.e1", "U5.z1"], "minutes": 360}], "blocks": [{"id": "U2.h1", "type": "hook", "title": "What happens when a model is 'trained'?", "minutes": 15}, {"id": "U2.c1", "type": "concept", "title": "Parameters and loss", "minutes": 30}, {"id": "U2.s1", "type": "simulation", "title": "Fit a line – by hand, then by gradient descent", "minutes": 65}, {"id": "U2.c2", "type": "concept", "title": "Gradient descent: small steps downhill", "minutes": 25}, {"id": "U2.s2", "type": "simulation", "title": "The learning rate experiment", "minutes": 55}, {"id": "U2.r1", "type": "resource", "title": "Why momentum really works (Distill)", "minutes": 25}, {"id": "U2.m1", "type": "misconception", "title": "Training puts knowledge into the model", "minutes": 15}, {"id": "U2.a1", "type": "activity", "title": "Data diet: one outlier, many effects", "minutes": 25}, {"id": "U2.f1", "type": "reflection", "title": "Steps, not insight", "minutes": 15}, {"id": "U2.t1", "type": "transfer", "title": "Fitting a line in a maths or science lesson", "minutes": 20}, {"id": "U2.e1", "type": "evidence", "title": "Lab report: training as optimisation", "minutes": 60}, {"id": "U2.z1", "type": "summary", "title": "Summary", "minutes": 10}], "saveKeys": ["MC-AIW-01:U2.f1", "MC-AIW-01:U2.e1"]}</script>
+
+<script src="assets/course.js"></script>
+</body>
+</html>

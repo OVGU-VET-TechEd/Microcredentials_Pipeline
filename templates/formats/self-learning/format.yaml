@@ -1,0 +1,13 @@
+# Self-learning course: one page per unit + start page; progress, journal, POE notes and portfolio export in the browser.
+label: Self-learning course (HTML, offline-capable)
+markup: html
+extension: .html
+unit_file: "{id}{ext}"
+unit_template: unit.tpl
+index_template: index.tpl
+index_file: index.html
+include: [hook, concept, example, misconception, simulation, resource, demo, activity, transfer, reflection, evidence, summary]
+simulations: true
+evaluation_docs: true
+vars:
+  SCORM: ""

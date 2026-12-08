@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U2 · Learning as Optimisation – How AI Works: Concepts You Can See, Change and Teach</title>
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<main class="deck" aria-live="polite">
+
+<section class="slide slide--title">
+  <p class="eyebrow">Unit 2 / 5 · 6 h</p>
+  <h1>Learning as Optimisation</h1>
+  <p class="lede">How AI Works: Concepts You Can See, Change and Teach</p>
+  <div class="intro"><p>What "the model was trained" means – parameters, a loss, and many small steps downhill.</p></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">U2</p>
+  <h2>Learning outcomes</h2>
+  <div class="body"><ul>
+<li><strong>U2.LO1</strong> describe training as reducing an error measure (loss) by adjusting parameters</li>
+<li><strong>U2.LO2</strong> predict and explain the effect of the learning rate on gradient descent (too small, suitable, too large)</li>
+<li><strong>U2.LO3</strong> explain how the choice of training data, including outliers, changes the trained parameters</li>
+</ul></div>
+</section>
+
+<section class="slide slide--hook" id="U2.h1">
+  <p class="eyebrow">U2.h1</p>
+  <h2>What happens when a model is 'trained'?</h2>
+  <div class="body"><p>News reports say a model "was trained for weeks on thousands of computers". It sounds like schooling. In fact, training is a precisely defined computation: a long series of small numerical adjustments, each one chosen to make a single number – the <strong>loss</strong> – a little smaller.</p>
+<p>In this unit you will do these adjustments yourself, then let the computer take over, and find out why the size of each step matters so much.</p></div>
+  
+</section>
+<section class="slide slide--concept" id="U2.c1">
+  <p class="eyebrow">U2.c1</p>
+  <h2>Parameters and loss</h2>
+  <div class="body"><ul>
+<li><strong>Parameters</strong> = the numbers inside a model (line: <em>w</em>, <em>b</em>).</li>
+<li><strong>Loss</strong> = one number for "how wrong": mean squared error (<a class="cite" href="#ref-hastie2009" title="Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). *The elements of statistical learning: Data mining, inference, and prediction* (2nd ed.). Springer.">Hastie et al., 2009</a>).</li>
+<li><strong>Training</strong> = search for the parameters with the lowest loss.</li>
+<li>Picture: a <strong>loss landscape</strong> – we look for the lowest valley.</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>Training does not store facts; it changes parameter values so that the loss gets smaller.</p></div>
+  
+</section>
+<section class="slide slide--simulation" id="U2.s1">
+  <p class="eyebrow">Simulation · 65 min</p>
+  <h2>Fit a line – by hand, then by gradient descent</h2>
+  <div class="poe">
+    <div class="predict"><strong>Predict</strong><p>Look at the points and the current line. In which direction would you move the slope <em>w</em> and the intercept <em>b</em>? Where on the right-hand loss landscape do you expect the best line to lie?</p></div>
+    <div class="sim-frame step"><iframe src="simulations/line-fit.html?w=-1&amp;b=2" title="Training = going downhill on the loss" loading="lazy"></iframe>
+      <a class="small" href="simulations/line-fit.html?w=-1&amp;b=2" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    <div class="observe step"><strong>Observe</strong><ol>
+<li>Move <em>w</em> and <em>b</em> by hand until the loss is as small as you can get it. Note the loss.</li>
+<li>Press <strong>reset</strong>, then <strong>1 training step</strong> five times and watch the orange dot on the landscape.</li>
+<li>Press <strong>run 40 steps</strong>.</li>
+<li>Switch on <strong>add one extreme outlier</strong> and repeat from the start. Where does the line end up now?</li>
+</ol></div>
+    <div class="explain step"><strong>Explain</strong><p>Why does every automatic step lower the loss? Why does a single outlier pull the line so strongly? (Hint: what happens to a distance when it is squared?)</p></div>
+  </div>
+  <aside class="notes">If this does not load: <p>Draw 6 points that roughly lie on a line. Lay a ruler on them in three positions and add up the squared vertical distances each time. The position with the smallest sum is the best fit.</p></aside>
+</section>
+<section class="slide slide--concept" id="U2.c2">
+  <p class="eyebrow">U2.c2</p>
+  <h2>Gradient descent: small steps downhill</h2>
+  <div class="body"><ul>
+<li>Gradient descent: slope → step against it → repeat.</li>
+<li><em>new = old − learning rate × slope</em></li>
+<li>Learning rate: too small = slow · suitable = steady · too large = overshoot / diverge.</li>
+<li>Local minima · momentum · backpropagation for large networks (<a class="cite" href="#ref-rumelhart1986" title="Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature, 323*, 533–536.">Rumelhart et al., 1986</a>).</li>
+</ul></div>
+  
+  
+</section>
+<section class="slide slide--simulation" id="U2.s2">
+  <p class="eyebrow">Simulation · 55 min</p>
+  <h2>The learning rate experiment</h2>
+  <div class="poe">
+    <div class="predict"><strong>Predict</strong><p>The curve has two valleys. The start is at 3. With learning rate 0.1, where will the parameter end up after 20 steps? And with learning rate 1.0?</p></div>
+    <div class="sim-frame step"><iframe src="simulations/gradient-descent.html?lr=0.1&amp;start=3" title="Learning rate: steps down a loss curve" loading="lazy"></iframe>
+      <a class="small" href="simulations/gradient-descent.html?lr=0.1&amp;start=3" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    <div class="observe step"><strong>Observe</strong><p>Run the experiment with learning rates 0.02, 0.1, 0.5 and 1.2 (press <strong>animate</strong> each time). Then start at −3.5. Finally, set the start back to 3, learning rate 0.1 and raise the momentum to 0.9.</p></div>
+    <div class="explain step"><strong>Explain</strong><p>Fill in a table: learning rate · what happened · final loss. Explain the three typical behaviours (slow, converging, overshooting). Why does momentum change which valley the parameter reaches?</p></div>
+  </div>
+  <aside class="notes">If this does not load: <p>Draw a curve with two valleys. Put a coin on one side and move it a fixed fraction of the slope downhill, again and again. Try small and large fractions.</p></aside>
+</section>
+<section class="slide slide--resource" id="U2.r1">
+  <p class="eyebrow">Web resource · 25 min</p>
+  <h2>Why momentum really works (Distill)</h2>
+  <div class="body"><strong>Why this resource</strong><p>An interactive article with sliders for step size and momentum on a real optimisation problem (<a class="cite" href="#ref-goh2017" title="Goh, G. (2017). Why momentum really works. *Distill*.">Goh, 2017</a>). It shows the same behaviours as your experiment in a richer setting. The mathematics is optional – the first interactive figure is enough.</p></div>
+  <p><a class="button" href="https://distill.pub/2017/momentum/" target="_blank" rel="noopener">Open the website ↗</a> <span class="small url">https://distill.pub/2017/momentum/</span></p>
+  <div class="task step"><strong>Your task</strong><p>Use only the first interactive figure. Find one step size where the path converges smoothly and one where it oscillates. Then raise the momentum. Note which of your observations from the learning-rate experiment you can see again.</p></div>
+  <aside class="notes">If this does not load: <p>Re-run the learning-rate experiment with momentum 0, 0.5 and 0.9 at learning rate 0.05 and compare the number of steps needed to settle.</p></aside>
+</section>
+<section class="slide slide--misconception" id="U2.m1">
+  <p class="eyebrow">U2.m1</p>
+  <h2>Training puts knowledge into the model</h2>
+  <div class="myth"><strong>Common belief</strong><p>During training, the model is given facts and rules, which it then stores.</p></div>
+  <div class="fact step"><strong>More accurate</strong><p>During training, only parameter values change, step by step, so that the loss on the training examples falls. What the model later does follows entirely from these numbers.</p>
+<p>This matters for teaching: if pupils picture training as "telling the computer facts", they will expect it to apply those facts reliably. Picturing training as fitting parameters to examples explains why a model can be confidently wrong on unusual inputs.</p></div>
+  
+</section>
+<section class="slide slide--activity" id="U2.a1">
+  <p class="eyebrow">Activity · 25 min</p>
+  <h2>Data diet: one outlier, many effects</h2>
+  <div class="body"><p>Use the line-fitting simulation above.</p>
+<ol>
+<li>Without the outlier, run 40 steps and note <em>w</em>, <em>b</em> and the loss.</li>
+<li>Switch on the outlier, reset, run 40 steps again. Note the new values.</li>
+<li>Increase the noise to 0.5 and compare once more.</li>
+</ol>
+<p>Squared distances give far-away points a large weight in the loss, so a single extreme point can move the fitted line considerably (<a class="cite" href="#ref-hastie2009" title="Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). *The elements of statistical learning: Data mining, inference, and prediction* (2nd ed.). Springer.">Hastie et al., 2009, ch. 10.6</a>). The model is shaped by exactly the data it is given.</p></div>
+  <div class="task step"><strong>Output</strong><p>A small before/after table and two sentences: what changed, and why.</p></div>
+</section>
+<section class="slide slide--reflection" id="U2.f1">
+  <p class="eyebrow">Reflection</p>
+  <h2>Steps, not insight</h2>
+  <blockquote class="prompt"><p>How would you have described "training an AI" before this unit? Which word would you now replace in that description, and with what?</p></blockquote>
+</section>
+<section class="slide slide--transfer" id="U2.t1">
+  <p class="eyebrow">In your classroom</p>
+  <h2>Fitting a line in a maths or science lesson</h2>
+  <div class="body"><p>Line fitting is already in many curricula (measurement series in physics, regression in statistics). It is a natural bridge to "how AI learns":</p>
+<ul>
+<li>Pupils fit a line to their own measurements by eye, then compare with the line found by gradient descent.</li>
+<li>The loss landscape shows that "the computer learned" means "the computer searched for good numbers".</li>
+<li>The outlier experiment opens a discussion about data quality: whose measurements are in the data?</li>
+</ul>
+<p>Keep the vocabulary consistent: <em>parameter, loss, step, learning rate.</em></p></div>
+  
+</section>
+<section class="slide slide--evidence" id="U2.e1">
+  <p class="eyebrow">Evidence task · 60 min</p>
+  <h2>Lab report: training as optimisation</h2>
+  <div class="body"><p>Write a short lab report with three parts:</p>
+<p><strong>A. What training is</strong> – 150–250 words: parameters, loss and gradient-descent steps, illustrated with a screenshot of the loss landscape and the path of the steps.</p>
+<p><strong>B. Learning-rate experiment</strong> – a table with at least three learning rates (what happened, final loss) and an explanation of the behaviours.</p>
+<p><strong>C. Data experiment</strong> – the outlier comparison (before/after values) and why the line moved.</p></div>
+  <div class="task"><strong>Output</strong><p>One PDF or Markdown file (max. 2 pages) in your portfolio, file name <code>U2_&lt;your name&gt;</code>.</p></div>
+  <div class="small criteria"><ul>
+<li><strong>U2.K1</strong> (C2) Describes training correctly as repeated parameter changes that lower a loss.</li>
+<li><strong>U2.K2</strong> (C2) Documents a learning-rate experiment with at least three values and explains the three behaviours.</li>
+<li><strong>U2.K3</strong> (C2) Shows with an experiment how one outlier or a change of data changes the fitted line, and explains why.</li>
+</ul></div>
+</section>
+<section class="slide slide--summary" id="U2.z1">
+  <p class="eyebrow">Summary</p>
+  <h2>Summary</h2>
+  <div class="body"><ul>
+<li>A model is defined by its <strong>parameters</strong>; the <strong>loss</strong> measures how wrong it is.</li>
+<li><strong>Gradient descent</strong> repeats: slope → step against it.</li>
+<li>The <strong>learning rate</strong> decides between slow progress, steady convergence and overshooting.</li>
+<li>The trained parameters reflect the <strong>training data</strong> – including outliers.</li>
+</ul></div>
+  <div class="key step"><strong>Key message</strong><p>"Trained" means: parameters were adjusted step by step until the loss on the training data was small.</p></div>
+</section>
+
+<section class="slide slide--sources" id="sources">
+  <h2>Sources</h2>
+  <div class="body small"><ol class="sources">
+<li id="ref-hastie2009">Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The elements of statistical learning: Data mining, inference, and prediction</em> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-0-387-84858-7">https://doi.org/10.1007/978-0-387-84858-7</a></li>
+<li id="ref-goodfellow2016">Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep learning</em>. MIT Press. <a href="https://www.deeplearningbook.org">https://www.deeplearningbook.org</a></li>
+<li id="ref-rumelhart1986">Rumelhart, D. E., Hinton, G. E., &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature, 323</em>, 533–536. <a href="https://doi.org/10.1038/323533a0">https://doi.org/10.1038/323533a0</a></li>
+<li id="ref-goh2017">Goh, G. (2017). Why momentum really works. <em>Distill</em>. <a href="https://doi.org/10.23915/distill.00006">https://doi.org/10.23915/distill.00006</a></li>
+</ol></div>
+</section>
+
+</main>
+<footer class="deck-bar">
+  <span class="deck-stamp">Draft · core content not yet released (no QA record)</span>
+  <span class="deck-count"></span>
+  <span class="deck-progress"><span></span></span>
+</footer>
+<script src="assets/deck.js"></script>
+</body>
+</html>

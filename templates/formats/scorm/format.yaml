@@ -1,0 +1,8 @@
+# SCORM 1.2 packages built from the self-learning course: one full package (one SCO per unit + overview SCO)
+# and one package per unit (units are stackable and can be offered on their own).
+label: SCORM 1.2 packages (full credential + one per unit)
+extends: self-learning
+package: scorm12
+evaluation_docs: false
+vars:
+  SCORM: "1"
